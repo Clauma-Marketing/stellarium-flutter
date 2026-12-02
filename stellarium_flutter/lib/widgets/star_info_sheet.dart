@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -342,6 +343,12 @@ class StarRegistryService {
     return _baseUrlDefault;
   }
 
+  /// Headers for registry requests. A browser must not be asked to send a
+  /// custom User-Agent: Safari and Firefox then make a CORS preflight, which
+  /// the registry answers without CORS headers, so the lookup fails there.
+  static const Map<String, String> _headers =
+      kIsWeb ? {} : {'User-Agent': 'StellariumFlutter/1.0'};
+
   /// Check if query looks like a registration number
   static bool isRegistrationNumber(String query) {
     // Registration numbers can be in various formats:
@@ -376,9 +383,7 @@ class StarRegistryService {
     try {
       final url = Uri.parse(
           '$_baseUrl?RN=${Uri.encodeComponent(registrationNumber.trim())}');
-      final response = await http.get(url, headers: {
-        'User-Agent': 'StellariumFlutter/1.0',
-      });
+      final response = await http.get(url, headers: _headers);
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -419,9 +424,7 @@ class StarRegistryService {
       final url =
           Uri.parse('${_baseUrl}search?name=${Uri.encodeComponent(cleanName)}');
       debugPrint('Star registry API call: $url');
-      final response = await http.get(url, headers: {
-        'User-Agent': 'StellariumFlutter/1.0',
-      });
+      final response = await http.get(url, headers: _headers);
 
       debugPrint('Star registry API response status: ${response.statusCode}');
       if (response.statusCode == 200) {
