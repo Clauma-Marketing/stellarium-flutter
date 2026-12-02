@@ -85,13 +85,53 @@ static bool is_on_screen(double x, double y, double w, double h, double margin)
 }
 
 
+// Golden highlight around the selection: soft glow, pulsing ring, bright
+// inner ring and four slowly orbiting dots.
+static void render_gold_ring(const painter_t *painter_,
+                             const double win_pos[2],
+                             const double win_size[2])
+{
+    painter_t painter = *painter_;
+    int j;
+    double t = sys_get_unix_time();
+    double pulse = 0.85 + 0.15 * sin(t * 3.0);
+    double indicator_r = fmax(win_size[0], win_size[1]) + 20;
+    indicator_r = fmax(indicator_r, 30);
+
+    // Outer glow
+    vec4_set(painter.color, 0.984, 0.749, 0.141, 0.2);
+    painter.lines.width = 6;
+    paint_2d_ellipse(&painter, NULL, 0, win_pos,
+                     VEC(indicator_r + 12, indicator_r + 12), NULL);
+
+    // Middle ring
+    vec4_set(painter.color, 0.984, 0.749, 0.141, 0.6 * pulse);
+    painter.lines.width = 3;
+    paint_2d_ellipse(&painter, NULL, 0, win_pos,
+                     VEC(indicator_r + 5, indicator_r + 5), NULL);
+
+    // Inner bright ring
+    vec4_set(painter.color, 0.996, 0.953, 0.780, 0.9);
+    painter.lines.width = 2;
+    paint_2d_ellipse(&painter, NULL, 0, win_pos,
+                     VEC(indicator_r, indicator_r), NULL);
+
+    // Corner accent dots
+    for (j = 0; j < 4; j++) {
+        double angle = j * M_PI / 2.0 + t * 0.5;
+        double ax = win_pos[0] + cos(angle) * (indicator_r + 15);
+        double ay = win_pos[1] + sin(angle) * (indicator_r + 15);
+        vec4_set(painter.color, 1.0, 1.0, 1.0, 0.8 * pulse);
+        painter.lines.width = 2;
+        paint_2d_ellipse(&painter, NULL, 0,
+                         (double[]){ax, ay}, VEC(3, 3), NULL);
+    }
+}
+
+
 static int pointer_render(obj_t *obj, const painter_t *painter_)
 {
-    int i;
     double win_pos[2], win_size[2], angle;
-    const double T = 2.0;    // Animation period.
-    double r, transf[3][3];
-    bool skip_top_bar = false;
     const pointer_t *pointer = (const pointer_t*)obj;
     obj_t *selection = core->selection;
     painter_t painter = *painter_;
@@ -145,40 +185,7 @@ static int pointer_render(obj_t *obj, const painter_t *painter_)
             return 0;
         }
         // If on-screen in gyroscope mode, draw a golden highlight
-        double t = sys_get_unix_time();
-        double pulse = 0.85 + 0.15 * sin(t * 3.0);
-        double indicator_r = fmax(win_size[0], win_size[1]) + 20;
-        indicator_r = fmax(indicator_r, 30);
-
-        // Outer glow
-        vec4_set(painter.color, 0.984, 0.749, 0.141, 0.2);
-        painter.lines.width = 6;
-        paint_2d_ellipse(&painter, NULL, 0, win_pos,
-                         VEC(indicator_r + 12, indicator_r + 12), NULL);
-
-        // Middle ring
-        vec4_set(painter.color, 0.984, 0.749, 0.141, 0.6 * pulse);
-        painter.lines.width = 3;
-        paint_2d_ellipse(&painter, NULL, 0, win_pos,
-                         VEC(indicator_r + 5, indicator_r + 5), NULL);
-
-        // Inner bright ring
-        vec4_set(painter.color, 0.996, 0.953, 0.780, 0.9);
-        painter.lines.width = 2;
-        paint_2d_ellipse(&painter, NULL, 0, win_pos,
-                         VEC(indicator_r, indicator_r), NULL);
-
-        // Corner accent dots
-        int j;
-        for (j = 0; j < 4; j++) {
-            double angle = j * M_PI / 2.0 + t * 0.5;
-            double ax = win_pos[0] + cos(angle) * (indicator_r + 15);
-            double ay = win_pos[1] + sin(angle) * (indicator_r + 15);
-            vec4_set(painter.color, 1.0, 1.0, 1.0, 0.8 * pulse);
-            painter.lines.width = 2;
-            paint_2d_ellipse(&painter, NULL, 0,
-                             (double[]){ax, ay}, VEC(3, 3), NULL);
-        }
+        render_gold_ring(painter_, win_pos, win_size);
         return 0;
     }
 
@@ -189,25 +196,9 @@ static int pointer_render(obj_t *obj, const painter_t *painter_)
         return 0;
     }
 
-    r = fmax(win_size[0], win_size[1]);
-    r += 5;
-
-    // Draw four strokes around the object.
-    // Skip the upper stroke if the selection has a label on top.
-    skip_top_bar = labels_has_obj(selection);
-
-    for (i = 0; i < 4; i++) {
-        if (skip_top_bar && i == 3) continue;
-        r = fmax(r, 8);
-        r += 0.4 * (sin(sys_get_unix_time() / T * 2 * M_PI) + 1.1);
-        mat3_set_identity(transf);
-        mat3_itranslate(transf, win_pos[0], win_pos[1]);
-        mat3_rz(i * 90 * DD2R, transf, transf);
-        mat3_itranslate(transf, r, 0);
-        mat3_iscale(transf, 8, 1, 1);
-        painter.lines.width = 3;
-        paint_2d_line(&painter, transf, VEC(0, 0), VEC(1, 0));
-    }
+    // Same golden highlight as in gyroscope mode, so the selection looks the
+    // same whether the sky is moved by the phone's sensors or by hand.
+    render_gold_ring(painter_, win_pos, win_size);
     return 0;
 }
 
