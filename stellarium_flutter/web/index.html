@@ -466,9 +466,11 @@
         }
       },
 
-      // Check if a query looks like a registration number (e.g., "9736-58577-3012084")
+      // Check if a query looks like a registration number: three groups of
+      // digits. The group lengths vary ("9736-58577-3012084" as well as
+      // "13375-8293-1154068"), so don't pin them to one layout.
       isRegistrationNumber: function(query) {
-        return /^\d{4}-\d{5}-\d{7}$/.test(query);
+        return /^\d{3,6}-\d{3,6}-\d{6,8}$/.test(query);
       },
 
       // Get the appropriate API URL for a query
