@@ -904,6 +904,24 @@ abstract class AppLocalizations {
   /// **'3D View'**
   String get viewStarIn3D;
 
+  /// No description provided for @allDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'All details'**
+  String get allDetails;
+
+  /// No description provided for @fewerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer details'**
+  String get fewerDetails;
+
+  /// No description provided for @visibilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get visibilityLabel;
+
   /// No description provided for @catalogId.
   ///
   /// In en, this message translates to:

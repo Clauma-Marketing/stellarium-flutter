@@ -200,6 +200,9 @@
   "giveUniqueNameHint": "Dă-i un nume unic, care va fi vizibil pe cer",
   "nameThisStar": "Dă un nume acestei stele",
   "viewStarIn3D": "Vedere 3D",
+  "allDetails": "Toate detaliile",
+  "fewerDetails": "Mai puține detalii",
+  "visibilityLabel": "Vizibilitate",
   "catalogId": "ID catalog",
 
   "atmosphereButton": "Atmosferă",

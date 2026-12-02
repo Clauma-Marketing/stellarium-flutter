@@ -429,6 +429,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get viewStarIn3D => 'Widok 3D';
 
   @override
+  String get allDetails => 'Wszystkie szczegóły';
+
+  @override
+  String get fewerDetails => 'Mniej szczegółów';
+
+  @override
+  String get visibilityLabel => 'Widoczność';
+
+  @override
   String get catalogId => 'ID katalogowe';
 
   @override

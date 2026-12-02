@@ -25,6 +25,7 @@ import '../services/star_link_service.dart';
 import '../stellarium/stellarium.dart';
 import '../utils/sun_times.dart';
 import '../widgets/bottom_bar.dart';
+import '../widgets/desktop_dock.dart';
 import '../widgets/settings_panel.dart';
 import '../widgets/sky_view.dart';
 import '../widgets/star_info_sheet.dart';
@@ -469,6 +470,10 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final hasStarInfo = _selectedStarInfo != null;
+    // In a wide browser window the search and the star info sit in a centred
+    // dock instead of spanning the whole window.
+    final wideLayout =
+        kIsWeb && MediaQuery.sizeOf(context).width >= kDesktopDockBreakpoint;
 
     // Simple Stack layout - Flutter's hit-testing naturally blocks touches on UI elements.
     // SkyView has its own Listener that forwards non-blocked touches to the WebView.
@@ -564,7 +569,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
 
           // Bottom bar with buttons and search (only when star info not shown and engine is ready)
-          if (_isEngineReady && !hasStarInfo)
+          if (_isEngineReady && !hasStarInfo && !wideLayout)
             Positioned(
               left: 0,
               right: 0,
@@ -574,35 +579,12 @@ class _HomeScreenState extends State<HomeScreen>
                 gyroscopeEnabled: _gyroscopeEnabled,
                 gyroscopeAvailable: _gyroscopeAvailable,
                 searchController: _searchController,
-                onAtmosphereTap: () {
-                  final newValue = !_settings.atmosphere;
-                  AnalyticsService.instance.logAtmosphereToggle(enabled: newValue);
-                  _onSettingChanged('atmosphere', newValue);
-                },
-                onGyroscopeTap: () async {
-                  // On web iOS, must request permission directly from user tap
-                  if (kIsWeb && !_gyroscopeEnabled) {
-                    final granted = await _skyViewKey.currentState?.requestMotionPermission() ?? false;
-                    if (!granted) {
-                      debugPrint('Motion permission denied');
-                      return;
-                    }
-                  }
-                  setState(() {
-                    _gyroscopeEnabled = !_gyroscopeEnabled;
-                    AnalyticsService.instance.logGyroscopeToggle(enabled: _gyroscopeEnabled);
-                  });
-                },
-                onSearchTap: () {
-                  AnalyticsService.instance.logSearchFocused();
-                  _showSearchHistory();
-                },
+                onAtmosphereTap: _toggleAtmosphere,
+                onGyroscopeTap: _toggleGyroscope,
+                onSearchTap: _onSearchFieldTap,
                 onSearchSubmitted: _searchAndPoint,
                 onSearchChanged: _onSearchChanged,
-                onHamburgerTap: () {
-                  AnalyticsService.instance.logMenuOpened();
-                  _showSettingsBottomSheet();
-                },
+                onHamburgerTap: _openMenu,
                 onScanTap: _openScanner,
                 searchSuggestions: _searchSuggestions,
                 onSuggestionTap: _onSuggestionTap,
@@ -610,12 +592,55 @@ class _HomeScreenState extends State<HomeScreen>
             ),
 
           // Star info panel overlay with toggle buttons (only when engine is ready)
-          if (_isEngineReady && hasStarInfo)
+          if (_isEngineReady && hasStarInfo && !wideLayout)
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               child: _buildStarInfoPanelWithToggles(),
+            ),
+
+          // Wide browser window: the search stays visible and the star info is
+          // a card above it, both centred. Empty space beside the dock still
+          // lets clicks through to the sky.
+          if (_isEngineReady && wideLayout)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 20,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: kDesktopDockMaxWidth),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Search suggestions take the card's place while open
+                      if (hasStarInfo && _searchSuggestions.isEmpty) ...[
+                        _buildStarInfoPanelWithToggles(compact: true),
+                        const SizedBox(height: 10),
+                      ],
+                      DesktopDockBar(
+                        atmosphereEnabled: _settings.atmosphere,
+                        gyroscopeEnabled: _gyroscopeEnabled,
+                        gyroscopeAvailable: _gyroscopeAvailable,
+                        searchController: _searchController,
+                        onAtmosphereTap: _toggleAtmosphere,
+                        onGyroscopeTap: _toggleGyroscope,
+                        onSearchTap: _onSearchFieldTap,
+                        onSearchSubmitted: _searchAndPoint,
+                        onSearchChanged: _onSearchChanged,
+                        onHamburgerTap: _openMenu,
+                        onScanTap: _openScanner,
+                        searchSuggestions: _searchSuggestions,
+                        onSuggestionTap: _onSuggestionTap,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
         ],
         ),
@@ -705,51 +730,78 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildStarInfoPanelWithToggles() {
-    final maxHeight = MediaQuery.of(context).size.height * 0.4;
+  void _toggleAtmosphere() {
+    final newValue = !_settings.atmosphere;
+    AnalyticsService.instance.logAtmosphereToggle(enabled: newValue);
+    _onSettingChanged('atmosphere', newValue);
+  }
+
+  Future<void> _toggleGyroscope() async {
+    // On web iOS, must request permission directly from user tap
+    if (kIsWeb && !_gyroscopeEnabled) {
+      final granted =
+          await _skyViewKey.currentState?.requestMotionPermission() ?? false;
+      if (!granted) {
+        debugPrint('Motion permission denied');
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _gyroscopeEnabled = !_gyroscopeEnabled;
+      AnalyticsService.instance.logGyroscopeToggle(enabled: _gyroscopeEnabled);
+    });
+  }
+
+  void _onSearchFieldTap() {
+    AnalyticsService.instance.logSearchFocused();
+    _showSearchHistory();
+  }
+
+  void _openMenu() {
+    AnalyticsService.instance.logMenuOpened();
+    _showSettingsBottomSheet();
+  }
+
+  /// The star info for the selected star. On phones it is a full-width sheet
+  /// with the atmosphere and movement toggles above it; [compact] gives the
+  /// card used in the wide dock, where those toggles live in the dock bar.
+  Widget _buildStarInfoPanelWithToggles({bool compact = false}) {
+    final maxHeight =
+        MediaQuery.of(context).size.height * (compact ? 0.62 : 0.4);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Toggle buttons row (atmosphere & movement)
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withValues(alpha: 0.0),
-                Colors.black.withValues(alpha: 0.5),
-              ],
+        if (!compact)
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.0),
+                  Colors.black.withValues(alpha: 0.5),
+                ],
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: MainButtonsRow(
+              atmosphereEnabled: _settings.atmosphere,
+              gyroscopeEnabled: _gyroscopeEnabled,
+              gyroscopeAvailable: _gyroscopeAvailable,
+              onAtmosphereTap: _toggleAtmosphere,
+              onGyroscopeTap: _toggleGyroscope,
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: MainButtonsRow(
-            atmosphereEnabled: _settings.atmosphere,
-            gyroscopeEnabled: _gyroscopeEnabled,
-            gyroscopeAvailable: _gyroscopeAvailable,
-            onAtmosphereTap: () {
-              final newValue = !_settings.atmosphere;
-              AnalyticsService.instance.logAtmosphereToggle(enabled: newValue);
-              _onSettingChanged('atmosphere', newValue);
-            },
-            onGyroscopeTap: () async {
-              if (kIsWeb && !_gyroscopeEnabled) {
-                final granted = await _skyViewKey.currentState?.requestMotionPermission() ?? false;
-                if (!granted) return;
-              }
-              setState(() {
-                _gyroscopeEnabled = !_gyroscopeEnabled;
-                AnalyticsService.instance.logGyroscopeToggle(enabled: _gyroscopeEnabled);
-              });
-            },
-          ),
-        ),
         // Star info panel
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: StarInfoBottomSheet(
             key: ValueKey(_selectedStarInfo!.shortName),
+            compact: compact,
             starInfo: _selectedStarInfo!,
             registryFuture: _registryFuture,
             onClose: _closeStarInfo,

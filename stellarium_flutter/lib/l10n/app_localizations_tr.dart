@@ -430,6 +430,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get viewStarIn3D => '3B Görünüm';
 
   @override
+  String get allDetails => 'Tüm ayrıntılar';
+
+  @override
+  String get fewerDetails => 'Daha az ayrıntı';
+
+  @override
+  String get visibilityLabel => 'Görünürlük';
+
+  @override
   String get catalogId => 'Katalog No';
 
   @override

@@ -200,6 +200,9 @@
   "giveUniqueNameHint": "Ona gökyüzünde görünecek eşsiz bir ad ver",
   "nameThisStar": "Bu Yıldızı Adlandır",
   "viewStarIn3D": "3B Görünüm",
+  "allDetails": "Tüm ayrıntılar",
+  "fewerDetails": "Daha az ayrıntı",
+  "visibilityLabel": "Görünürlük",
   "catalogId": "Katalog No",
 
   "atmosphereButton": "Atmosfer",

@@ -435,6 +435,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get viewStarIn3D => 'Vedere 3D';
 
   @override
+  String get allDetails => 'Toate detaliile';
+
+  @override
+  String get fewerDetails => 'Mai puține detalii';
+
+  @override
+  String get visibilityLabel => 'Vizibilitate';
+
+  @override
   String get catalogId => 'ID catalog';
 
   @override
