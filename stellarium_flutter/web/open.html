@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    Fallback for star links: https://star-register-app.web.app/open?rn=<number>
+
+    Phones with the app hand this URL straight to the app (universal link on
+    iOS, app link on Android) and never load this page. Everyone else lands
+    here and is sent on: Android to the app if it is installed, otherwise to
+    Google Play; iPhone and iPad to the App Store; other devices to the web
+    version, which shows the same star.
+
+    Served for /open by a rewrite in firebase.json. Plain HTML and ES5 so it
+    loads instantly and has no build step.
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="apple-itunes-app" content="app-id=1542535191">
+  <title>Star Finder App</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: #0c1124;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      text-align: center;
+    }
+    main { max-width: 360px; }
+    h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
+    p { margin: 0 0 20px; color: #acd7ee; font-size: 15px; line-height: 1.5; }
+    .number {
+      display: none;
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      border: 1px dashed #4a5470;
+      border-radius: 11px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .number.is-set { display: block; }
+    a.button {
+      display: block;
+      margin: 0 0 12px;
+      padding: 14px 18px;
+      border-radius: 11px;
+      background: #f5b82e;
+      color: #0e1a36;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    a.link { color: #acd7ee; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Opening the Star Finder app</h1>
+    <p id="hint">Enter this registration number in the app to find the star:</p>
+    <div class="number" id="number"></div>
+    <a class="button" id="store" href="https://apps.apple.com/app/night-sky-guide/id1542535191">Get the app</a>
+    <a class="link" id="web" href="/">Open the web version</a>
+  </main>
+  <script>
+    (function () {
+      var APP_STORE = 'https://apps.apple.com/app/night-sky-guide/id1542535191';
+      var PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.starregistration.planetarium';
+      var ANDROID_PACKAGE = 'com.starregistration.planetarium';
+
+      // Same shape the app accepts; anything else is treated as no number
+      var match = /[?&](?:rn|star)=([^&#]*)/.exec(window.location.search);
+      var number = '';
+      try {
+        number = match ? decodeURIComponent(match[1].replace(/\+/g, ' ')).replace(/^\s+|\s+$/g, '') : '';
+      } catch (error) {}
+      if (!/^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/.test(number) || !/\d/.test(number)) number = '';
+
+      var query = number ? '?rn=' + encodeURIComponent(number) : '';
+      var userAgent = navigator.userAgent || '';
+      var isAndroid = /Android/i.test(userAgent);
+      // iPadOS reports itself as a Mac; a touch screen gives it away
+      var isIos = /iPhone|iPad|iPod/i.test(userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      // Opens the app when it is installed, Google Play when it is not
+      var androidTarget = 'intent://' + window.location.host + '/open' + query +
+        '#Intent;scheme=https;package=' + ANDROID_PACKAGE +
+        ';S.browser_fallback_url=' + encodeURIComponent(PLAY_STORE) + ';end';
+      var webTarget = '/' + query;
+
+      var german = /^de\b/i.test(navigator.language || '');
+      var title = document.getElementById('title');
+      var hint = document.getElementById('hint');
+      var numberBox = document.getElementById('number');
+      var store = document.getElementById('store');
+      var web = document.getElementById('web');
+
+      title.textContent = german ? 'Die Sternfinder-App wird geöffnet' : 'Opening the Star Finder app';
+      store.textContent = german ? 'App laden' : 'Get the app';
+      web.textContent = german ? 'Web-Version öffnen' : 'Open the web version';
+      web.href = webTarget;
+      if (number) {
+        hint.textContent = german
+          ? 'Gib diese Taufnummer in der App ein, um den Stern zu finden:'
+          : 'Enter this registration number in the app to find the star:';
+        numberBox.textContent = number;
+        numberBox.className = 'number is-set';
+      } else {
+        hint.textContent = german
+          ? 'Finde deinen Stern am Nachthimmel.'
+          : 'Find your star in the night sky.';
+      }
+
+      if (isAndroid) {
+        store.href = androidTarget;
+        window.location.href = androidTarget;
+      } else if (isIos) {
+        store.href = APP_STORE;
+        window.location.href = APP_STORE;
+      } else {
+        store.style.display = 'none';
+        window.location.replace(webTarget);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import '../../../../screens/certificate_scanner_factory.dart';
 import '../../../../services/analytics_service.dart';
 import '../../../../services/saved_stars_service.dart';
 import '../../../../services/shop_link_service.dart';
+import '../../../../services/star_link_service.dart';
 import '../../../../widgets/star_info_sheet.dart';
 import '../widgets/animated_starfield.dart';
 import '../widgets/permission_page_template.dart';
@@ -65,6 +66,22 @@ class _StarRegistrationPageState extends State<StarRegistrationPage>
     );
     _pulseController.repeat(reverse: true);
     _loadSavedStars();
+    // A link may have opened the app on a star, now or while this page shows
+    StarLinkService.instance.pending.addListener(_openLinkedStar);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkedStar());
+  }
+
+  /// Look up the star a link opened the app on, as if its number were typed.
+  void _openLinkedStar() {
+    if (!mounted || _isLoading) return;
+    final number = StarLinkService.instance.take();
+    if (number == null) return;
+    setState(() {
+      _showRegistrationForm = true;
+      _errorMessage = null;
+    });
+    _registrationController.text = number;
+    _searchRegistrationNumber();
   }
 
   Future<void> _loadSavedStars() async {
@@ -112,6 +129,7 @@ class _StarRegistrationPageState extends State<StarRegistrationPage>
 
   @override
   void dispose() {
+    StarLinkService.instance.pending.removeListener(_openLinkedStar);
     _pulseController.dispose();
     _registrationController.dispose();
     _focusNode.dispose();
