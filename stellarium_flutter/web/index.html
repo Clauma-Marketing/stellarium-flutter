@@ -91,14 +91,25 @@
       function resizeCanvas() {
         const container = document.getElementById('stellarium-container');
         const dpr = window.devicePixelRatio || 1;
-        canvas.width = container.clientWidth * dpr;
-        canvas.height = container.clientHeight * dpr;
+        const width = container.clientWidth * dpr;
+        const height = container.clientHeight * dpr;
+        // Setting the size clears the canvas, so leave it alone when unchanged
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
         canvas.style.width = container.clientWidth + 'px';
         canvas.style.height = container.clientHeight + 'px';
       }
 
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
+
+      // Flutter moves the container into its platform view and resizes that
+      // view a frame after the window's resize event, so the event alone
+      // reads the old size and the sky stays small. Follow the container.
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(
+            document.getElementById('stellarium-container'));
+      }
 
       // Create Stellarium engine
       StelWebEngine({
