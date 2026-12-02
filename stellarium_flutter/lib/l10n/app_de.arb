@@ -193,6 +193,9 @@
   "giveUniqueNameHint": "Gib ihm einen einzigartigen Namen, der am Himmel sichtbar sein wird",
   "nameThisStar": "Stern benennen",
   "viewStarIn3D": "3D Ansicht",
+  "allDetails": "Alle Details",
+  "fewerDetails": "Weniger Details",
+  "visibilityLabel": "Sichtbarkeit",
   "catalogId": "Katalog-ID",
 
   "atmosphereButton": "Atmosphäre",

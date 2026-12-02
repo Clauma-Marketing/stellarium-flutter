@@ -575,6 +575,10 @@ class StarInfoBottomSheet extends StatefulWidget {
   final void Function(bool enabled)? onToggleStarTrack;
   final bool starTrackEnabled;
 
+  /// Wide-window form: a floating card that shows a short summary first and
+  /// the full details on request, instead of a full-width sheet.
+  final bool compact;
+
   const StarInfoBottomSheet({
     super.key,
     required this.starInfo,
@@ -585,6 +589,7 @@ class StarInfoBottomSheet extends StatefulWidget {
     this.onViewIn3D,
     this.onToggleStarTrack,
     this.starTrackEnabled = false,
+    this.compact = false,
   });
 
   @override
@@ -599,6 +604,9 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
   VisibilityInfo? _visibilityInfo;
   bool _isLoadingVisibility = false;
   _TooltipData? _activeTooltip;
+
+  /// Whether the compact card shows the full details instead of the summary.
+  bool _detailsExpanded = false;
 
   /// Translates the visibility status text based on the status enum
   String _getTranslatedStatusText(
@@ -1005,9 +1013,9 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final starInfo = _effectiveStarInfo;
-    final modelData = starInfo.modelData;
-    final registryInfo = starInfo.registryInfo;
+    if (widget.compact) return _buildCompactCard(context);
+
+    final modelData = _effectiveStarInfo.modelData;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(
@@ -1039,102 +1047,415 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
               padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Show skeleton or actual content based on loading state
-                  if (_isLoadingRegistry) ...[
-                    // Skeleton Quick Stats Row
-                    _buildSkeletonQuickStats(),
-                    const SizedBox(height: 24),
-
-                    // Skeleton Registration Card (always show when loading)
-                    _buildSkeletonRegistrationCard(),
-                    const SizedBox(height: 20),
-
-                    // Skeleton Visibility Card
-                    _buildSkeletonVisibilityCard(),
-                    const SizedBox(height: 20),
-
-                    // Skeleton Notification Toggle
-                    _buildSkeletonNotificationToggle(),
-                    const SizedBox(height: 20),
-
-                    // Skeleton Coordinates
-                    _buildSkeletonCoordinates(),
-                    const SizedBox(height: 16),
-                  ] else ...[
-                    // Warning if this saved star was removed from the registry
-                    if (_savedEntry?.removedFromRegistry == true) ...[
-                      _buildRemovedFromRegistryCard(context, _savedEntry!),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Quick Stats Row
-                    if (modelData != null) ...[
-                      _buildQuickStatsRow(context, modelData),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // Registration info (if registered)
-                    if (starInfo.isRegistered && registryInfo != null) ...[
-                      _buildRegistrationCardNew(context, registryInfo),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // "Name this star" button (if not registered and not loading)
-                    if (!starInfo.isRegistered &&
-                        widget.onNameStar != null) ...[
-                      _buildNameStarCard(context),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Visibility section (show if we have visibility data)
-                    if (_visibilityInfo != null || _isLoadingVisibility) ...[
-                      _buildVisibilityCardNew(context),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Notification Toggle
-                    if (modelData != null &&
-                        (modelData.rightAscension != 0 ||
-                            modelData.declination != 0)) ...[
-                      _buildNotificationToggle(context),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Coordinates section (collapsed into a smaller card)
-                    if (modelData != null) ...[
-                      _buildCoordinatesCardNew(context, modelData),
-                      const SizedBox(height: 16),
-                    ],
-                  ],
-
-                  // Action Buttons Row
-                  _buildActionButtons(context),
-
-                  // Feedback message
-                  if (_feedbackMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Center(
-                        child: Text(
-                          _feedbackMessage!,
-                          style: TextStyle(
-                            color: _isSaved ? _accentEmerald : Colors.orange,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  // Bottom padding
-                  const SizedBox(height: 8),
-                ],
+                children: _buildDetailSections(context),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Everything below the header: stats, registration, visibility,
+  /// coordinates and the action buttons.
+  List<Widget> _buildDetailSections(BuildContext context) {
+    final starInfo = _effectiveStarInfo;
+    final modelData = starInfo.modelData;
+    final registryInfo = starInfo.registryInfo;
+
+    return [
+      // Show skeleton or actual content based on loading state
+      if (_isLoadingRegistry) ...[
+        // Skeleton Quick Stats Row
+        _buildSkeletonQuickStats(),
+        const SizedBox(height: 24),
+
+        // Skeleton Registration Card (always show when loading)
+        _buildSkeletonRegistrationCard(),
+        const SizedBox(height: 20),
+
+        // Skeleton Visibility Card
+        _buildSkeletonVisibilityCard(),
+        const SizedBox(height: 20),
+
+        // Skeleton Notification Toggle
+        _buildSkeletonNotificationToggle(),
+        const SizedBox(height: 20),
+
+        // Skeleton Coordinates
+        _buildSkeletonCoordinates(),
+        const SizedBox(height: 16),
+      ] else ...[
+        // Warning if this saved star was removed from the registry
+        if (_savedEntry?.removedFromRegistry == true) ...[
+          _buildRemovedFromRegistryCard(context, _savedEntry!),
+          const SizedBox(height: 20),
+        ],
+
+        // Quick Stats Row
+        if (modelData != null) ...[
+          _buildQuickStatsRow(context, modelData),
+          const SizedBox(height: 24),
+        ],
+
+        // Registration info (if registered)
+        if (starInfo.isRegistered && registryInfo != null) ...[
+          _buildRegistrationCardNew(context, registryInfo),
+          const SizedBox(height: 20),
+        ],
+
+        // "Name this star" button (if not registered and not loading)
+        if (!starInfo.isRegistered &&
+            widget.onNameStar != null) ...[
+          _buildNameStarCard(context),
+          const SizedBox(height: 20),
+        ],
+
+        // Visibility section (show if we have visibility data)
+        if (_visibilityInfo != null || _isLoadingVisibility) ...[
+          _buildVisibilityCardNew(context),
+          const SizedBox(height: 20),
+        ],
+
+        // Notification Toggle
+        if (modelData != null &&
+            (modelData.rightAscension != 0 ||
+                modelData.declination != 0)) ...[
+          _buildNotificationToggle(context),
+          const SizedBox(height: 20),
+        ],
+
+        // Coordinates section (collapsed into a smaller card)
+        if (modelData != null) ...[
+          _buildCoordinatesCardNew(context, modelData),
+          const SizedBox(height: 16),
+        ],
+      ],
+
+      // Action Buttons Row
+      _buildActionButtons(context),
+
+      // Feedback message
+      if (_feedbackMessage != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Center(
+            child: Text(
+              _feedbackMessage!,
+              style: TextStyle(
+                color: _isSaved ? _accentEmerald : Colors.orange,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+
+      // Bottom padding
+      const SizedBox(height: 8),
+    ];
+  }
+
+  /// The star's display name: the registered name if there is one, otherwise
+  /// the cleaned-up catalog name.
+  String get _displayName {
+    final info = _effectiveStarInfo;
+    if (info.isRegistered && info.registryInfo != null) {
+      return info.registryInfo!.name;
+    }
+    return _cleanStarName(
+        widget.starInfo.modelData?.shortName ?? widget.starInfo.shortName);
+  }
+
+  /// Floating card for wide windows. Collapsed, it shows the name, the key
+  /// facts and the registration in one strip; expanded, the same sections as
+  /// the sheet, scrollable within the height the parent allows.
+  Widget _buildCompactCard(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _slateBackground.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildCompactHeader(context),
+            Container(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+            if (_detailsExpanded)
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: _buildDetailSections(context),
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                child: _buildCompactSummary(context),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final modelData = _effectiveStarInfo.modelData;
+
+    final facts = <String>[
+      if (modelData?.vMagnitude != null)
+        '${l10n.magnitude} ${modelData!.vMagnitude!.toStringAsFixed(1)}',
+      if (modelData != null && modelData.identifier.isNotEmpty)
+        _formatIdentifier(modelData.identifier),
+      if (modelData?.distanceLightYears != null)
+        '${modelData!.distanceLightYears!.toStringAsFixed(0)} ly',
+      if (modelData != null && modelData.spectralType.isNotEmpty)
+        modelData.spectralType,
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 8, 14),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)],
+              ),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Color(0xFF1E293B),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: _isLoadingRegistry
+                          ? const _SkeletonBox(
+                              width: 140, height: 22, borderRadius: 6)
+                          : Text(
+                              _displayName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.3,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                    ),
+                    const SizedBox(width: 10),
+                    _buildSavePill(context),
+                  ],
+                ),
+                if (facts.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    facts.join(' · '),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      fontSize: 13,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          if (!_detailsExpanded && widget.onViewIn3D != null) ...[
+            FilledButton(
+              onPressed: () => widget.onViewIn3D!(_displayName),
+              style: FilledButton.styleFrom(
+                backgroundColor: _goldColor,
+                foregroundColor: const Color(0xFF1E293B),
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                textStyle:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              child: Text(l10n.viewStarIn3D),
+            ),
+            const SizedBox(width: 8),
+          ],
+          OutlinedButton(
+            onPressed: () {
+              setState(() {
+                _detailsExpanded = !_detailsExpanded;
+              });
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+              textStyle:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+            child: Text(_detailsExpanded ? l10n.fewerDetails : l10n.allDetails),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.7)),
+            onPressed: widget.onClose ?? () => Navigator.of(context).pop(),
+            splashRadius: 20,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The collapsed body of the compact card: registration (or the offer to
+  /// name the star) and tonight's visibility, side by side.
+  Widget _buildCompactSummary(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    if (_isLoadingRegistry) {
+      return const Row(
+        children: [
+          _SkeletonBox(width: 120, height: 34, borderRadius: 6),
+          SizedBox(width: 32),
+          _SkeletonBox(width: 120, height: 34, borderRadius: 6),
+          SizedBox(width: 32),
+          _SkeletonBox(width: 150, height: 34, borderRadius: 6),
+        ],
+      );
+    }
+
+    final starInfo = _effectiveStarInfo;
+    final registryInfo = starInfo.registryInfo;
+    final visibility = _visibilityInfo;
+    final removed = _savedEntry?.removedFromRegistry == true;
+
+    final fields = <Widget>[
+      if (starInfo.isRegistered && registryInfo != null) ...[
+        _buildCompactField(l10n.registeredTo, registryInfo.name),
+        _buildCompactField(
+            l10n.registrationDate, registryInfo.registrationDate),
+        _buildCompactField(
+            l10n.registrationNumber, registryInfo.registrationNumber,
+            tabular: true),
+        if (registryInfo.register.isNotEmpty)
+          _buildCompactField(l10n.registry, registryInfo.register,
+              valueColor: _accentEmerald),
+      ],
+      if (visibility != null)
+        _buildCompactField(
+          l10n.visibilityLabel,
+          _getTranslatedStatusText(context, visibility),
+          valueColor: visibility.isCurrentlyVisible ? _accentEmerald : null,
+        ),
+    ];
+
+    final offerNaming =
+        !starInfo.isRegistered && !removed && widget.onNameStar != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (removed) ...[
+          _buildRemovedFromRegistryCard(context, _savedEntry!),
+          if (fields.isNotEmpty) const SizedBox(height: 14),
+        ],
+        if (offerNaming)
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 32,
+                  runSpacing: 12,
+                  children: [
+                    _buildCompactField(
+                        l10n.starNotYetNamed, l10n.giveUniqueNameHint),
+                    ...fields,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              FilledButton.icon(
+                onPressed: widget.onNameStar,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(l10n.nameThisStar),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _goldColor,
+                  foregroundColor: const Color(0xFF1E293B),
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
+              ),
+            ],
+          )
+        else if (fields.isNotEmpty)
+          Wrap(spacing: 32, runSpacing: 12, children: fields),
+      ],
+    );
+  }
+
+  Widget _buildCompactField(String label, String value,
+      {bool tabular = false, Color? valueColor}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: TextStyle(
+            color: valueColor ?? Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            fontFeatures:
+                tabular ? const [FontFeature.tabularFigures()] : null,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1222,49 +1543,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                         ),
                 ),
                 const SizedBox(width: 12),
-                // Save button pill
-                GestureDetector(
-                  onTap: _toggleSave,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: _isSaved
-                          ? _goldColor.withValues(alpha: 0.15)
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: _isSaved
-                            ? _goldColor.withValues(alpha: 0.4)
-                            : Colors.white.withValues(alpha: 0.15),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _isSaved
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: _isSaved ? _goldColor : Colors.white60,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _isSaved
-                              ? AppLocalizations.of(context)!.saved
-                              : AppLocalizations.of(context)!.save,
-                          style: TextStyle(
-                            color: _isSaved ? _goldColor : Colors.white60,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _buildSavePill(context),
               ],
             ),
           ),
@@ -1276,6 +1555,52 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
             splashRadius: 20,
           ),
         ],
+      ),
+    );
+  }
+
+  /// The Save / Saved pill next to the star's name.
+  Widget _buildSavePill(BuildContext context) {
+    return GestureDetector(
+      onTap: _toggleSave,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: _isSaved
+              ? _goldColor.withValues(alpha: 0.15)
+              : Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _isSaved
+                ? _goldColor.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.15),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _isSaved
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              color: _isSaved ? _goldColor : Colors.white60,
+              size: 14,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              _isSaved
+                  ? AppLocalizations.of(context)!.saved
+                  : AppLocalizations.of(context)!.save,
+              style: TextStyle(
+                color: _isSaved ? _goldColor : Colors.white60,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

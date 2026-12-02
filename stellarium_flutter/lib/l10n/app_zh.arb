@@ -192,6 +192,9 @@
   "giveUniqueNameHint": "给它起一个独特的名字，将在天空中显示",
   "nameThisStar": "为这颗星星命名",
   "viewStarIn3D": "3D查看星星",
+  "allDetails": "全部详情",
+  "fewerDetails": "收起详情",
+  "visibilityLabel": "可见性",
   "catalogId": "目录编号",
 
   "atmosphereButton": "大气层",

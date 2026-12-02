@@ -200,6 +200,9 @@
   "giveUniqueNameHint": "Dalle un nome unico che sarà visibile nel cielo",
   "nameThisStar": "Dai un nome a questa stella",
   "viewStarIn3D": "Vista 3D",
+  "allDetails": "Tutti i dettagli",
+  "fewerDetails": "Meno dettagli",
+  "visibilityLabel": "Visibilità",
   "catalogId": "ID catalogo",
 
   "atmosphereButton": "Atmosfera",

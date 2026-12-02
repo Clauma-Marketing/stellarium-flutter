@@ -419,6 +419,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewStarIn3D => '3D查看星星';
 
   @override
+  String get allDetails => '全部详情';
+
+  @override
+  String get fewerDetails => '收起详情';
+
+  @override
+  String get visibilityLabel => '可见性';
+
+  @override
   String get catalogId => '目录编号';
 
   @override
