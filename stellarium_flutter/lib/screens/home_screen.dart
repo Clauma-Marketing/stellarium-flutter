@@ -21,6 +21,7 @@ import '../services/saved_stars_service.dart';
 import '../services/search_history_service.dart';
 import '../services/shop_link_service.dart';
 import '../services/sky_time_tracking_service.dart';
+import '../services/star_link_service.dart';
 import '../stellarium/stellarium.dart';
 import '../utils/sun_times.dart';
 import '../widgets/bottom_bar.dart';
@@ -72,6 +73,22 @@ class _HomeScreenState extends State<HomeScreen>
     // Keep analytics informed about who the user is (owner, subscriber, ...)
     SavedStarsService.instance.addListener(_syncAnalyticsProfile);
     _syncAnalyticsProfile(refreshSubscription: true);
+    // A link can open the app on a star while the sky view is already showing
+    StarLinkService.instance.pending.addListener(_openLinkedStar);
+  }
+
+  /// Search for the star a link opened the app on.
+  ///
+  /// Before the engine is ready the number stays waiting and
+  /// [_checkOnboardingFoundStar] takes it. While another screen (paywall,
+  /// settings) covers the sky view it is left for that screen, or for the
+  /// return to this one.
+  void _openLinkedStar() {
+    if (!mounted || !_isEngineReady) return;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    final number = StarLinkService.instance.take();
+    if (number != null) _searchRegistrationNumber(number);
   }
 
   final DateTime _homeOpenedAt = DateTime.now();
@@ -360,6 +377,7 @@ class _HomeScreenState extends State<HomeScreen>
     EngagementTrackingService.instance.stopTracking();
     SkyTimeTrackingService.instance.stop();
     SavedStarsService.instance.removeListener(_syncAnalyticsProfile);
+    StarLinkService.instance.pending.removeListener(_openLinkedStar);
     _timeUpdateTimer?.cancel();
     _gateWarningTimer?.cancel();
     _searchController.dispose();
@@ -1493,10 +1511,13 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  /// Check if a star was found during onboarding and show it
+  /// Check if a star was found during onboarding, or opened by a link before
+  /// the sky view could show it, and show it
   Future<void> _checkOnboardingFoundStar() async {
     final foundStar = await OnboardingService.getFoundStar();
-    if (foundStar.registrationNumber != null) {
+    final registrationNumber =
+        foundStar.registrationNumber ?? StarLinkService.instance.take();
+    if (registrationNumber != null) {
       // Clear the saved star so we don't show it again next time
       await OnboardingService.clearFoundStar();
 
@@ -1512,7 +1533,7 @@ class _HomeScreenState extends State<HomeScreen>
       await Future.delayed(const Duration(milliseconds: 300));
 
       if (mounted) {
-        _searchRegistrationNumber(foundStar.registrationNumber!);
+        _searchRegistrationNumber(registrationNumber);
       }
     }
   }

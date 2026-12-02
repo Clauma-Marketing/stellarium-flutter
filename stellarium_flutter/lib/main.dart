@@ -31,6 +31,7 @@ import 'services/klaviyo_service.dart';
 import 'services/locale_service.dart';
 import 'services/paywall_flow_service.dart';
 import 'services/saved_stars_service.dart';
+import 'services/star_link_service.dart';
 import 'services/star_notification_service.dart';
 import 'services/subscription_availability_service.dart';
 import 'services/background_music_service.dart';
@@ -228,6 +229,9 @@ void main() async {
 
     // Tapped Klaviyo pushes: record the open, and on Android follow its link.
     KlaviyoService.instance.onPushOpened = _handleKlaviyoPushOpened;
+
+    // Links from the website that open the app on a star
+    StarLinkService.instance.initialize();
 
     // Initialize PostHog
     final posthogConfig = PostHogConfig(posthogApiKey)

@@ -123,6 +123,9 @@ dependencies:
   flutter_timezone: ^5.1.0
   geocoding: ^4.0.0
 
+  # Links from the website that open the app on a star (StarLinkService)
+  app_links: ^7.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

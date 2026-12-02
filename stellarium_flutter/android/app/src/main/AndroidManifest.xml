@@ -36,6 +36,24 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Star links from the website (see StarLinkService). The page
+                 behind /open sends visitors without the app to the store.
+                 Opening without a chooser needs this app's signing
+                 certificate in the host's /.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="star-register-app.web.app"/>
+                <data android:pathPrefix="/open"/>
+            </intent-filter>
+            <!-- StarLinkService reads the link; Flutter must not also try to
+                 push it as a route (the app has no named routes). -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <!-- Klaviyo push notifications with a shop link in the "Deep link"
                  field. Klaviyo opens a link to one of these hosts as a VIEW
                  intent aimed at this app; MainActivity records the tap and
