@@ -668,6 +668,79 @@
         console.log('[pointAt] Navigating to:', displayName);
       },
 
+      // Bumped by startGuidance/stopGuidance so a lookup that finishes after
+      // the star panel was closed (or another star was asked for) is dropped.
+      _guidanceRequest: 0,
+
+      // Select a star without moving the camera (phone-movement mode). With
+      // core.gyroscope_mode on, the engine's pointer module draws the arrow
+      // towards the selection while it is off-screen.
+      startGuidance: async function(name) {
+        if (!window.stellarium) return false;
+        const request = ++this._guidanceRequest;
+        const result = await this.findObject(name);
+        if (request !== this._guidanceRequest) return false;
+        if (!result) {
+          console.log('[startGuidance] Object not found:', name);
+          return false;
+        }
+        window.stellarium.core.selection = result.obj;
+        console.log('[startGuidance] Guiding to:', result.displayName);
+        return true;
+      },
+
+      // Stop guidance and clear the selection. Assign 0, not null: the
+      // engine binding treats a null assignment as a read (SweObj._call).
+      stopGuidance: function() {
+        this._guidanceRequest++;
+        if (window.stellarium && window.stellarium.core) {
+          window.stellarium.core.selection = 0;
+        }
+      },
+
+      // Show or hide the 24-hour path of the selected star
+      setStarTrackVisible: function(visible) {
+        if (!window.stellarium || !window.stellarium.core) {
+          console.log('setStarTrackVisible: stellarium not ready');
+          return false;
+        }
+        try {
+          const core = window.stellarium.core;
+          if (!core.star_track) {
+            console.log('setStarTrackVisible: star_track module not found in core');
+            return false;
+          }
+          core.star_track.visible = !!visible;
+          return true;
+        } catch(e) {
+          console.error('setStarTrackVisible error:', e);
+          return false;
+        }
+      },
+
+      // Set a custom label for the currently selected star (rendered by the
+      // engine in the sky view)
+      setCustomLabel: function(label) {
+        if (!window.stellarium) {
+          console.log('setCustomLabel: stellarium not ready');
+          return;
+        }
+        if (label && label.trim()) {
+          window.stellarium.setSelectionCustomLabel(label);
+          window.currentCustomLabel = label;
+        } else {
+          this.clearCustomLabel();
+        }
+      },
+
+      // Clear the custom label
+      clearCustomLabel: function() {
+        if (window.stellarium) {
+          window.stellarium.setSelectionCustomLabel('');
+        }
+        window.currentCustomLabel = null;
+      },
+
       // Add a persistent label for a star (shown without selection)
       addPersistentLabel: function(identifier, label) {
         if (!window.stellarium) {
