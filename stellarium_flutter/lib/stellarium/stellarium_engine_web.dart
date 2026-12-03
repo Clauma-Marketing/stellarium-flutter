@@ -46,6 +46,21 @@ external JSObject? _getSelectedObjectInfo();
 @JS('window.stellariumAPI.pointAt')
 external JSPromise<JSAny?> _stellariumApiPointAt(String name, double duration);
 
+@JS('window.stellariumAPI.startGuidance')
+external JSPromise<JSAny?> _stellariumApiStartGuidance(String name);
+
+@JS('window.stellariumAPI.stopGuidance')
+external void _stellariumApiStopGuidance();
+
+@JS('window.stellariumAPI.setStarTrackVisible')
+external void _stellariumApiSetStarTrackVisible(bool visible);
+
+@JS('window.stellariumAPI.setCustomLabel')
+external void _stellariumApiSetCustomLabel(String label);
+
+@JS('window.stellariumAPI.clearCustomLabel')
+external void _stellariumApiClearCustomLabel();
+
 @JS('window.stellariumAPI.addPersistentLabel')
 external void _addPersistentLabel(String identifier, String label);
 
@@ -535,6 +550,53 @@ class StellariumEngineWeb implements StellariumEngine {
       _stellariumApiPointAt(name, animationDuration);
     } catch (e) {
       debugPrint('pointAtByName error: $e');
+    }
+  }
+
+  /// Select an object by name without moving the camera (uses JS API with
+  /// registry lookup). In gyroscope mode the engine then draws the arrow
+  /// towards it.
+  void startGuidance(String name) {
+    try {
+      _stellariumApiStartGuidance(name);
+    } catch (e) {
+      debugPrint('startGuidance error: $e');
+    }
+  }
+
+  /// Stop guidance and clear the selection
+  void stopGuidance() {
+    try {
+      _stellariumApiStopGuidance();
+    } catch (e) {
+      debugPrint('stopGuidance error: $e');
+    }
+  }
+
+  /// Show or hide the 24-hour path of the selected star
+  void setStarTrackVisible(bool visible) {
+    try {
+      _stellariumApiSetStarTrackVisible(visible);
+    } catch (e) {
+      debugPrint('setStarTrackVisible error: $e');
+    }
+  }
+
+  /// Set the custom label shown next to the selected star
+  void setCustomLabel(String label) {
+    try {
+      _stellariumApiSetCustomLabel(label);
+    } catch (e) {
+      debugPrint('setCustomLabel error: $e');
+    }
+  }
+
+  /// Clear the custom label of the selected star
+  void clearCustomLabel() {
+    try {
+      _stellariumApiClearCustomLabel();
+    } catch (e) {
+      debugPrint('clearCustomLabel error: $e');
     }
   }
 

@@ -874,7 +874,9 @@ class _HomeScreenState extends State<HomeScreen>
               AnalyticsService.instance.logStarView3D(starName: effectiveName);
               final starInfo = _selectedStarInfo!;
               final selectionInfo = _selectedObjectInfo;
-              _closeStarInfo();
+              // The panel comes back after the 3D view, so the star has to
+              // stay selected for the arrow and the 24h path to still work.
+              _closeStarInfo(keepWebSelection: true);
 
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -906,7 +908,7 @@ class _HomeScreenState extends State<HomeScreen>
               setState(() {
                 _starTrackEnabled = enabled;
               });
-              _skyViewKey.currentState?.webView?.setStarTrackVisible(enabled);
+              _setStarTrackVisible(enabled);
             },
           ),
         ),
@@ -914,7 +916,9 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  void _closeStarInfo() {
+  /// Closes the star panel. [keepWebSelection] leaves the star selected in
+  /// the web engine, for when the panel is about to be shown again.
+  void _closeStarInfo({bool keepWebSelection = false}) {
     setState(() {
       _selectedStarInfo = null;
       _registryFuture = null;
@@ -922,9 +926,31 @@ class _HomeScreenState extends State<HomeScreen>
       _starTrackEnabled = false;
     });
     // Clear custom label, stop guidance, and disable star tracking
-    _skyViewKey.currentState?.webView?.clearCustomLabel();
+    _clearCustomLabel();
     _skyViewKey.currentState?.webView?.stopGuidance();
-    _skyViewKey.currentState?.webView?.setStarTrackVisible(false);
+    if (!keepWebSelection) {
+      _webEngine?.stopGuidance();
+    }
+    _setStarTrackVisible(false);
+  }
+
+  /// The engine's JS bridge on web, where there is no WebView
+  /// ([SkyView.webView] is always null there). Null on mobile.
+  dynamic get _webEngine => kIsWeb ? _skyViewKey.currentState?.engine : null;
+
+  void _setCustomLabel(String label) {
+    _skyViewKey.currentState?.webView?.setCustomLabel(label);
+    _webEngine?.setCustomLabel(label);
+  }
+
+  void _clearCustomLabel() {
+    _skyViewKey.currentState?.webView?.clearCustomLabel();
+    _webEngine?.clearCustomLabel();
+  }
+
+  void _setStarTrackVisible(bool visible) {
+    _skyViewKey.currentState?.webView?.setStarTrackVisible(visible);
+    _webEngine?.setStarTrackVisible(visible);
   }
 
   /// Point the camera directly at a star (no gyroscope guidance).
@@ -950,6 +976,9 @@ class _HomeScreenState extends State<HomeScreen>
       // Gyroscope mode: start guidance (finds object, notifies Flutter, shows arrow)
       _skyViewKey.currentState?.webView?.setGyroscopeEnabled(true);
       _skyViewKey.currentState?.webView?.startGuidance(searchId);
+      // On web, select through the JS API so the engine draws the arrow
+      _webEngine?.setGyroscopeEnabled(true);
+      _webEngine?.startGuidance(searchId);
     } else {
       // Normal mode: animate camera to the star
       _skyViewKey.currentState?.webView?.pointAt(searchId);
@@ -1885,7 +1914,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     // Clear selection custom label - persistent labels handle saved star names
-    _skyViewKey.currentState?.webView?.clearCustomLabel();
+    _clearCustomLabel();
 
     _pointAtOrSelect(trimmedQuery);
   }
@@ -1921,7 +1950,7 @@ class _HomeScreenState extends State<HomeScreen>
           if (starInfo.isRegistered && starInfo.registryInfo != null && modelData != null) {
             final registeredName = starInfo.registryInfo!.name;
             // Set temporary selection label (will be cleared when panel closes)
-            _skyViewKey.currentState?.webView?.setCustomLabel(registeredName);
+            _setCustomLabel(registeredName);
 
             // Auto-save the star with its registered name for persistence
             final savedStar = SavedStar(
@@ -2002,7 +2031,7 @@ class _HomeScreenState extends State<HomeScreen>
     debugPrint('HomeScreen: hasFullRegistryInfo: ${info.hasFullRegistryInfo}');
 
     // Always clear the selection custom label - persistent labels handle saved star names
-    _skyViewKey.currentState?.webView?.clearCustomLabel();
+    _clearCustomLabel();
 
     // Only show info sheet if we have meaningful data about the star
     if (info.name.isEmpty || info.name == 'Unknown') {
@@ -2120,7 +2149,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (registryInfo.registryInfo == null) return;
 
     final registeredName = registryInfo.registryInfo!.name;
-    _skyViewKey.currentState?.webView?.setCustomLabel(registeredName);
+    _setCustomLabel(registeredName);
 
     final modelData = registryInfo.modelData;
     if (modelData != null) {
