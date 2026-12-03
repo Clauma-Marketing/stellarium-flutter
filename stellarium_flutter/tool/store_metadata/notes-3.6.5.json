@@ -1,0 +1,11 @@
+{
+  "en": "• Fixed: some registered stars weren't found, so the guide arrow, the 24h path and the zoom to the star were missing\n• Performance and stability improvements",
+  "de": "• Behoben: Manche registrierten Sterne wurden nicht gefunden – Richtungspfeil, 24h-Bahn und Zoom zum Stern fehlten\n• Leistungs- und Stabilitätsverbesserungen",
+  "es": "• Corregido: algunas estrellas registradas no se encontraban, por lo que faltaban la flecha guía, la trayectoria de 24 h y el zoom a la estrella\n• Mejoras de rendimiento y estabilidad",
+  "fr": "• Corrigé : certaines étoiles enregistrées n'étaient pas trouvées ; la flèche de guidage, la trajectoire sur 24 h et le zoom sur l'étoile manquaient\n• Améliorations des performances et de la stabilité",
+  "zh": "• 修复:部分已登记的星星无法找到,导致引导箭头、24 小时轨迹和缩放到星星的功能缺失\n• 性能与稳定性改进",
+  "tr": "• Düzeltildi: bazı kayıtlı yıldızlar bulunamıyor, yön oku, 24 saatlik yol ve yıldıza yakınlaştırma görünmüyordu\n• Performans ve kararlılık iyileştirmeleri",
+  "it": "• Corretto: alcune stelle registrate non venivano trovate, quindi mancavano la freccia guida, il percorso di 24 ore e lo zoom sulla stella\n• Miglioramenti di prestazioni e stabilità",
+  "pl": "• Naprawiono: niektórych zarejestrowanych gwiazd nie dało się znaleźć, więc brakowało strzałki prowadzącej, ścieżki 24 h i przybliżenia do gwiazdy\n• Poprawki wydajności i stabilności",
+  "ro": "• Remediat: unele stele înregistrate nu erau găsite, așa că lipseau săgeata de ghidare, traseul de 24 h și zoomul pe stea\n• Îmbunătățiri de performanță și stabilitate"
+}
