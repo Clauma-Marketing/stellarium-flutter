@@ -632,9 +632,22 @@
         return /^\d{3,6}-\d{3,6}-\d{6,8}$/.test(query);
       },
 
+      // Registry lookups to try for a query, most likely first: true looks it
+      // up as a registration number, false searches by name. A query with
+      // digits that isn't laid out like the usual number is still tried as a
+      // number when the name search finds nothing - the registry decides
+      // whether it is one, not the layout check above. Otherwise the star
+      // would silently not be found: no selection, so no camera move, no
+      // guidance arrow and no 24h path.
+      registryLookups: function(query) {
+        if (this.isRegistrationNumber(query)) return [true];
+        if (/\d/.test(query) && !/\s/.test(query)) return [false, true];
+        return [false];
+      },
+
       // Get the appropriate API URL for a query
-      getApiUrl: function(query) {
-        if (this.isRegistrationNumber(query)) {
+      getApiUrl: function(query, byNumber) {
+        if (byNumber) {
           // Registration number endpoint
           return 'https://registry-api.celestial-register.com/?RN=' + encodeURIComponent(query);
         } else {
@@ -644,8 +657,8 @@
       },
 
       // Parse API response - different endpoints return different formats
-      parseApiResponse: function(query, response) {
-        if (this.isRegistrationNumber(query)) {
+      parseApiResponse: function(response, byNumber) {
+        if (byNumber) {
           // RN endpoint returns a single object with { found: true, model, model_data, ... }
           if (response && response.found && response.model_data) {
             return response;  // Return the object directly as a sky source
@@ -661,11 +674,11 @@
       },
 
       // Validate that API result matches the search query (prevent fuzzy match errors)
-      validateApiResult: function(searchQuery, skySource) {
+      validateApiResult: function(searchQuery, skySource, byNumber) {
         if (!skySource) return false;
 
         // For registration number queries, validate differently
-        if (this.isRegistrationNumber(searchQuery)) {
+        if (byNumber) {
           // RN endpoint returns { found: true, info: { registration_number: "..." } }
           if (skySource.found && skySource.info && skySource.info.registration_number) {
             const matches = skySource.info.registration_number === searchQuery;
@@ -884,32 +897,31 @@
         if (!window.stellarium) return null;
 
         const stel = window.stellarium;
-        const isRegNum = this.isRegistrationNumber(query);
 
-        // 1. Try API search first
-        try {
-          const apiUrl = this.getApiUrl(query);
-          const response = await fetch(apiUrl);
-          if (response.ok) {
+        // 1. Try the registry first
+        for (const byNumber of this.registryLookups(query)) {
+          try {
+            const apiUrl = this.getApiUrl(query, byNumber);
+            const response = await fetch(apiUrl);
+            if (!response.ok) continue;
             const rawResponse = await response.json();
-            const skySource = this.parseApiResponse(query, rawResponse);
-            if (skySource && this.validateApiResult(query, skySource)) {
-              const obj = this.skySource2SweObj(skySource);
-              if (obj) {
-                // Determine display name
-                let displayName = query;
-                if (isRegNum && skySource.info && skySource.info.name) {
-                  displayName = skySource.info.name;
-                } else if (skySource.names && skySource.names.length > 0) {
-                  displayName = skySource.names[0];
-                }
-                console.log('[FIND] Found via API:', displayName);
-                return { obj, skySource, displayName };
-              }
+            const skySource = this.parseApiResponse(rawResponse, byNumber);
+            if (!skySource || !this.validateApiResult(query, skySource, byNumber)) continue;
+            const obj = this.skySource2SweObj(skySource);
+            if (!obj) continue;
+
+            // Determine display name
+            let displayName = query;
+            if (byNumber && skySource.info && skySource.info.name) {
+              displayName = skySource.info.name;
+            } else if (skySource.names && skySource.names.length > 0) {
+              displayName = skySource.names[0];
             }
+            console.log('[FIND] Found via API:', displayName);
+            return { obj, skySource, displayName };
+          } catch (e) {
+            console.error('[FIND] API error:', e);
           }
-        } catch (e) {
-          console.error('[FIND] API error:', e);
         }
 
         // 2. Fall back to local engine
