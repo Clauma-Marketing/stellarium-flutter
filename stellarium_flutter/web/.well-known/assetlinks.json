@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starregistration.planetarium",
+      "sha256_cert_fingerprints": [
+        "E4:79:26:91:DD:81:BB:1B:11:FA:98:D8:89:CC:73:72:C1:4E:04:C8:84:C2:C3:79:3F:7B:48:C8:43:A9:DA:9A"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.software.starregister",
+      "sha256_cert_fingerprints": [
+        "E4:79:26:91:DD:81:BB:1B:11:FA:98:D8:89:CC:73:72:C1:4E:04:C8:84:C2:C3:79:3F:7B:48:C8:43:A9:DA:9A"
+      ]
+    }
+  }
+]
