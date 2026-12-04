@@ -32,6 +32,11 @@
   "savedToMyStars": "Zu Meine Sterne hinzugefügt",
   "removedFromMyStars": "Aus Meine Sterne entfernt",
   "pointAtStar": "Lokalisieren",
+  "pointAtPlanet": "Lokalisieren",
+  "pointAtMoon": "Lokalisieren",
+  "pointAtSun": "Lokalisieren",
+  "pointAtObject": "Lokalisieren",
+  "illumination": "Beleuchtung",
   "removeFromMyStars": "Aus Meine Sterne entfernen",
   "saveToMyStars": "Zu Meine Sterne hinzufügen",
 
@@ -200,6 +205,8 @@
 
   "atmosphereButton": "Atmosphäre",
   "movementButton": "Bewegung",
+  "musicTurnOff": "Musik ausschalten",
+  "musicTurnOn": "Musik einschalten",
   "searchPlaceholder": "Stern oder Objekt suchen...",
 
   "welcomeTitle": "Entdecke den Kosmos",
@@ -326,6 +333,8 @@
 
   "notificationAlertTitle": "Sichtbarkeits-Alarm",
   "notificationAlertSubtitle": "Benachrichtigung wenn der Stern aufgeht",
+  "notificationAlertSubtitlePlanet": "Benachrichtigung wenn der Planet aufgeht",
+  "notificationAlertSubtitleObject": "Benachrichtigung wenn das Objekt aufgeht",
 
   "visibilityStatusNeverVisible": "Nie sichtbar",
   "visibilityStatusVisibleNow": "Jetzt sichtbar",

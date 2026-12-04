@@ -31,6 +31,11 @@
   "savedToMyStars": "已保存到我的星星",
   "removedFromMyStars": "已从我的星星中移除",
   "pointAtStar": "指向星星",
+  "pointAtPlanet": "指向行星",
+  "pointAtMoon": "指向卫星",
+  "pointAtSun": "指向太阳",
+  "pointAtObject": "指向天体",
+  "illumination": "照明度",
   "removeFromMyStars": "从我的星星中移除",
   "saveToMyStars": "保存到我的星星",
 
@@ -199,6 +204,8 @@
 
   "atmosphereButton": "大气层",
   "movementButton": "移动",
+  "musicTurnOff": "关闭音乐",
+  "musicTurnOn": "开启音乐",
   "searchPlaceholder": "搜索星星或天体...",
 
   "welcomeTitle": "探索宇宙",
@@ -327,6 +334,8 @@
 
   "notificationAlertTitle": "可见性提醒",
   "notificationAlertSubtitle": "当星星升起时通知我",
+  "notificationAlertSubtitlePlanet": "当行星升起时通知我",
+  "notificationAlertSubtitleObject": "当天体升起时通知我",
 
   "visibilityStatusNeverVisible": "永远不可见",
   "visibilityStatusVisibleNow": "当前可见",

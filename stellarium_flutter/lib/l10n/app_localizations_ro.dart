@@ -93,6 +93,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pointAtStar => 'Localizează steaua';
 
   @override
+  String get pointAtPlanet => 'Localizează planeta';
+
+  @override
+  String get pointAtMoon => 'Localizează luna';
+
+  @override
+  String get pointAtSun => 'Localizează Soarele';
+
+  @override
+  String get pointAtObject => 'Localizează obiectul';
+
+  @override
+  String get illumination => 'Iluminare';
+
+  @override
   String get removeFromMyStars => 'Elimină din Stelele mele';
 
   @override
@@ -453,6 +468,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get movementButton => 'Mișcare';
 
   @override
+  String get musicTurnOff => 'Oprește muzica';
+
+  @override
+  String get musicTurnOn => 'Pornește muzica';
+
+  @override
   String get searchPlaceholder => 'Caută o stea sau un obiect...';
 
   @override
@@ -809,6 +830,14 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get notificationAlertSubtitle =>
       'Primește o notificare când steaua răsare';
+
+  @override
+  String get notificationAlertSubtitlePlanet =>
+      'Primește o notificare când planeta răsare';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Primește o notificare când obiectul răsare';
 
   @override
   String get visibilityStatusNeverVisible => 'Niciodată vizibilă';

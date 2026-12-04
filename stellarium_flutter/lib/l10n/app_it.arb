@@ -32,6 +32,11 @@
   "savedToMyStars": "Salvata in Le mie stelle",
   "removedFromMyStars": "Rimossa da Le mie stelle",
   "pointAtStar": "Punta alla stella",
+  "pointAtPlanet": "Punta al pianeta",
+  "pointAtMoon": "Punta alla luna",
+  "pointAtSun": "Punta al Sole",
+  "pointAtObject": "Punta all'oggetto",
+  "illumination": "Illuminazione",
   "removeFromMyStars": "Rimuovi da Le mie stelle",
   "saveToMyStars": "Salva in Le mie stelle",
 
@@ -207,6 +212,8 @@
 
   "atmosphereButton": "Atmosfera",
   "movementButton": "Movimento",
+  "musicTurnOff": "Disattiva musica",
+  "musicTurnOn": "Attiva musica",
   "searchPlaceholder": "Cerca una stella o un oggetto...",
 
   "welcomeTitle": "Scopri il cosmo",
@@ -333,6 +340,8 @@
 
   "notificationAlertTitle": "Avviso di visibilità",
   "notificationAlertSubtitle": "Ricevi una notifica quando la stella sorge",
+  "notificationAlertSubtitlePlanet": "Ricevi una notifica quando il pianeta sorge",
+  "notificationAlertSubtitleObject": "Ricevi una notifica quando sorge",
 
   "visibilityStatusNeverVisible": "Mai visibile",
   "visibilityStatusVisibleNow": "Visibile ora",

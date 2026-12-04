@@ -36,6 +36,22 @@ class StarRegistryInfo {
   }
 }
 
+/// What kind of object the info sheet is describing
+enum SkyObjectKind { star, planet, moon, sun, other }
+
+/// Work out the kind of an object from the engine's model name ("star",
+/// "jpl_sso", "dso", ...) and its type codes ("Pla", "Moo", "Sun", ...).
+/// Objects of unknown model count as stars.
+SkyObjectKind skyObjectKindFor({String? model, List<String> types = const []}) {
+  if (types.contains('Sun')) return SkyObjectKind.sun;
+  if (types.contains('Moo')) return SkyObjectKind.moon;
+  if (types.contains('Pla')) return SkyObjectKind.planet;
+  if (model == null || model.isEmpty || model == 'star') {
+    return SkyObjectKind.star;
+  }
+  return SkyObjectKind.other;
+}
+
 /// Star model data from the celestial registry API
 class StarModelData {
   final String identifier;
@@ -51,6 +67,12 @@ class StarModelData {
   final String objectType;
   final bool isDoubleOrMultiple;
 
+  /// Distance from the observer in astronomical units (solar system objects)
+  final double? distanceAu;
+
+  /// Lit fraction of the disc, 0-1 (planets and moons)
+  final double? illumination;
+
   StarModelData({
     required this.identifier,
     required this.shortName,
@@ -64,6 +86,8 @@ class StarModelData {
     this.vMagnitude,
     required this.objectType,
     required this.isDoubleOrMultiple,
+    this.distanceAu,
+    this.illumination,
   });
 
   factory StarModelData.fromJson(
@@ -137,6 +161,7 @@ class StarInfo {
   final String?
       removalReason; // If star was removed from registry, this contains the reason
   final List<String> names; // All names/identifiers from API
+  final SkyObjectKind kind;
 
   StarInfo({
     required this.found,
@@ -147,7 +172,12 @@ class StarInfo {
     this.isRegistered = false,
     this.removalReason,
     this.names = const [],
+    this.kind = SkyObjectKind.star,
   });
+
+  /// Whether this object is a star. Planets, deep sky objects, satellites and
+  /// the like can't be named, so the naming offer is only shown for stars.
+  bool get isStar => kind == SkyObjectKind.star;
 
   /// Get HIP identifier formatted as "HIP {number}" for persistent labels
   /// Searches modelData.identifier first, then names array
@@ -219,9 +249,12 @@ class StarInfo {
     debugPrint(
         'StarInfo.fromApiResponse: identifier=$identifier, shortName=$shortName, hasRegistry=$hasRegistry, names=$names');
 
+    final model = json['model'] as String? ?? 'star';
+
     return StarInfo(
       found: wasFound,
-      model: json['model'] as String? ?? 'star',
+      model: model,
+      kind: skyObjectKindFor(model: model, types: types),
       shortName: shortName,
       names: names,
       modelData: modelData != null
@@ -248,7 +281,14 @@ class StarInfo {
     String? spectralType,
     List<String>? names,
     int? hip,
+    String? model,
+    List<String> types = const [],
+    double? distanceAu,
+    double? illumination,
   }) {
+    final kind = skyObjectKindFor(model: model, types: types);
+    final isStar = kind == SkyObjectKind.star;
+
     // Extract catalog ID - prefer direct HIP if available
     String catalogId = '';
     if (hip != null) {
@@ -272,7 +312,8 @@ class StarInfo {
 
     return StarInfo(
       found: true,
-      model: 'star',
+      model: model ?? 'star',
+      kind: kind,
       shortName: name,
       names: names ?? [],
       modelData: StarModelData(
@@ -284,8 +325,11 @@ class StarInfo {
         j2000Dec: dec != null ? _formatDec(dec) : '',
         j2000Ra: ra != null ? _formatRa(ra) : '',
         vMagnitude: magnitude,
-        objectType: 'Star',
+        objectType: isStar ? 'Star' : '',
         isDoubleOrMultiple: false,
+        // Stars get their distance from the registry's parallax instead
+        distanceAu: isStar ? null : distanceAu,
+        illumination: isStar ? null : illumination,
       ),
       isRegistered: false,
     );
@@ -725,6 +769,9 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
   }
 
   Future<void> _loadVisibilityInfo() async {
+    // "Visible tonight" makes no sense for the Sun
+    if (_kind == SkyObjectKind.sun) return;
+
     final coords = _resolveStarCoordinates();
     if (coords == null) {
       final rmd = _registryInfo?.modelData;
@@ -860,6 +907,71 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
 
   /// Get the effective star info (registry data if available, otherwise basic)
   StarInfo get _effectiveStarInfo => _registryInfo ?? widget.starInfo;
+
+  /// Kind of object shown (star, planet, moon, ...), as selected in the sky
+  SkyObjectKind get _kind => widget.starInfo.kind;
+
+  /// Icon standing for the kind of object in the sheet header
+  IconData get _kindIcon {
+    switch (_kind) {
+      case SkyObjectKind.planet:
+        return Icons.public;
+      case SkyObjectKind.moon:
+        return Icons.nightlight_round;
+      case SkyObjectKind.sun:
+        return Icons.wb_sunny_rounded;
+      case SkyObjectKind.star:
+      case SkyObjectKind.other:
+        return Icons.star_rounded;
+    }
+  }
+
+  /// Label of the "point at" button, worded for the kind of object
+  String _pointAtLabel(AppLocalizations l10n) {
+    switch (_kind) {
+      case SkyObjectKind.star:
+        return l10n.pointAtStar;
+      case SkyObjectKind.planet:
+        return l10n.pointAtPlanet;
+      case SkyObjectKind.moon:
+        return l10n.pointAtMoon;
+      case SkyObjectKind.sun:
+        return l10n.pointAtSun;
+      case SkyObjectKind.other:
+        return l10n.pointAtObject;
+    }
+  }
+
+  /// Subtitle of the visibility alert toggle, worded for the kind of object
+  String _alertSubtitle(AppLocalizations l10n) {
+    switch (_kind) {
+      case SkyObjectKind.star:
+        return l10n.notificationAlertSubtitle;
+      case SkyObjectKind.planet:
+        return l10n.notificationAlertSubtitlePlanet;
+      case SkyObjectKind.moon:
+      case SkyObjectKind.sun:
+      case SkyObjectKind.other:
+        return l10n.notificationAlertSubtitleObject;
+    }
+  }
+
+  /// Distance of a solar system object: AU, or km when it is as close as a moon
+  static String _formatDistanceAu(double au) {
+    if (au < 0.01) return '${(au * 149597870.7).round()} km';
+    return '${au.toStringAsFixed(2)} AU';
+  }
+
+  static String _formatIllumination(double fraction) =>
+      '${(fraction.clamp(0.0, 1.0) * 100).round()}%';
+
+  /// Offer to name the object only when it is an unregistered star - never
+  /// for planets or other non-star objects.
+  bool get _canOfferNaming =>
+      widget.onNameStar != null &&
+      widget.starInfo.isStar &&
+      _effectiveStarInfo.isStar &&
+      !_effectiveStarInfo.isRegistered;
 
   @override
   void dispose() {
@@ -1105,8 +1217,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         ],
 
         // "Name this star" button (if not registered and not loading)
-        if (!starInfo.isRegistered &&
-            widget.onNameStar != null) ...[
+        if (_canOfferNaming) ...[
           _buildNameStarCard(context),
           const SizedBox(height: 20),
         ],
@@ -1225,6 +1336,10 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         _formatIdentifier(modelData.identifier),
       if (modelData?.distanceLightYears != null)
         '${modelData!.distanceLightYears!.toStringAsFixed(0)} ly',
+      if (modelData?.distanceAu != null)
+        _formatDistanceAu(modelData!.distanceAu!),
+      if (modelData?.illumination != null)
+        '${l10n.illumination} ${_formatIllumination(modelData!.illumination!)}',
       if (modelData != null && modelData.spectralType.isNotEmpty)
         modelData.spectralType,
     ];
@@ -1244,9 +1359,9 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
               ),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: const Icon(
-              Icons.star_rounded,
-              color: Color(0xFF1E293B),
+            child: Icon(
+              _kindIcon,
+              color: const Color(0xFF1E293B),
               size: 24,
             ),
           ),
@@ -1384,7 +1499,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
     ];
 
     final offerNaming =
-        !starInfo.isRegistered && !removed && widget.onNameStar != null;
+        _canOfferNaming && !removed;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1507,9 +1622,9 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.star_rounded,
-                  color: Color(0xFF1E293B),
+                child: Icon(
+                  _kindIcon,
+                  color: const Color(0xFF1E293B),
                   size: 28,
                 ),
               ),
@@ -1650,7 +1765,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                   value: modelData.vMagnitude!.toStringAsFixed(1),
                   tooltipTitle: l10n.magnitude,
                   tooltipContent:
-                      'Magnitude ${modelData.vMagnitude!.toStringAsFixed(2)} measures how bright the star appears from Earth. Lower numbers are brighter (e.g., Sirius is -1.46).',
+                      'Magnitude ${modelData.vMagnitude!.toStringAsFixed(2)} measures how bright ${_kind == SkyObjectKind.star ? 'the star' : 'it'} appears from Earth. Lower numbers are brighter (e.g., Sirius is -1.46).',
                 ),
 
               // HIP/Catalog ID Badge
@@ -1680,6 +1795,34 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                   tooltipTitle: AppLocalizations.of(context)!.distance,
                   tooltipContent:
                       'The distance from Earth. Light from this star takes ${modelData.distanceLightYears!.toStringAsFixed(0)} years to reach us.',
+                ),
+              ],
+
+              // Distance Badge for solar system objects
+              if (modelData.distanceAu != null) ...[
+                const SizedBox(width: 10),
+                _buildStatBadge(
+                  id: 'dist_au',
+                  icon: Icons.straighten,
+                  label: null,
+                  value: _formatDistanceAu(modelData.distanceAu!),
+                  tooltipTitle: l10n.distance,
+                  tooltipContent:
+                      'The current distance from Earth. 1 AU is the average distance between Earth and the Sun, about 150 million km.',
+                ),
+              ],
+
+              // Illumination Badge for planets and moons
+              if (modelData.illumination != null) ...[
+                const SizedBox(width: 10),
+                _buildStatBadge(
+                  id: 'illum',
+                  icon: Icons.brightness_medium_outlined,
+                  label: l10n.illumination,
+                  value: _formatIllumination(modelData.illumination!),
+                  tooltipTitle: l10n.illumination,
+                  tooltipContent:
+                      'The share of the visible disc that is lit by the Sun right now, as seen from Earth.',
                 ),
               ],
 
@@ -2319,7 +2462,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                   ),
                 ),
                 Text(
-                  AppLocalizations.of(context)!.notificationAlertSubtitle,
+                  _alertSubtitle(AppLocalizations.of(context)!),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 11,
@@ -2495,7 +2638,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                             size: 18, color: Color(0xFF1E293B)),
                         const SizedBox(width: 8),
                         Text(
-                          l10n.pointAtStar,
+                          _pointAtLabel(l10n),
                           style: const TextStyle(
                             color: Color(0xFF1E293B),
                             fontSize: 14,

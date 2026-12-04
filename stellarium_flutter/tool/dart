@@ -7,6 +7,16 @@ if [[ -z "${FLUTTER_BIN}" ]]; then
   exit 127
 fi
 
+# Follow symlinks (e.g. Homebrew's /opt/homebrew/bin/flutter) to the real
+# Flutter install, since the Dart SDK lives next to the real binary.
+while [[ -L "${FLUTTER_BIN}" ]]; do
+  LINK_TARGET="$(readlink "${FLUTTER_BIN}")"
+  if [[ "${LINK_TARGET}" != /* ]]; then
+    LINK_TARGET="$(dirname "${FLUTTER_BIN}")/${LINK_TARGET}"
+  fi
+  FLUTTER_BIN="${LINK_TARGET}"
+done
+
 FLUTTER_DIR="$(cd "$(dirname "${FLUTTER_BIN}")" && pwd)"
 DART_BIN="${FLUTTER_DIR}/cache/dart-sdk/bin/dart"
 

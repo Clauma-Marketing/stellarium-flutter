@@ -93,6 +93,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pointAtStar => 'Wskaż gwiazdę';
 
   @override
+  String get pointAtPlanet => 'Wskaż planetę';
+
+  @override
+  String get pointAtMoon => 'Wskaż księżyc';
+
+  @override
+  String get pointAtSun => 'Wskaż Słońce';
+
+  @override
+  String get pointAtObject => 'Wskaż obiekt';
+
+  @override
+  String get illumination => 'Oświetlenie';
+
+  @override
   String get removeFromMyStars => 'Usuń z Moich gwiazd';
 
   @override
@@ -445,6 +460,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get movementButton => 'Ruch';
+
+  @override
+  String get musicTurnOff => 'Wyłącz muzykę';
+
+  @override
+  String get musicTurnOn => 'Włącz muzykę';
 
   @override
   String get searchPlaceholder => 'Szukaj gwiazdy lub obiektu...';
@@ -800,6 +821,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get notificationAlertSubtitle =>
       'Otrzymaj powiadomienie, gdy gwiazda wzejdzie';
+
+  @override
+  String get notificationAlertSubtitlePlanet =>
+      'Otrzymaj powiadomienie, gdy planeta wzejdzie';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Otrzymaj powiadomienie, gdy obiekt wzejdzie';
 
   @override
   String get visibilityStatusNeverVisible => 'Nigdy niewidoczna';

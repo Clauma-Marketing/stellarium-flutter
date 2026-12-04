@@ -93,6 +93,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pointAtStar => 'Lokalisieren';
 
   @override
+  String get pointAtPlanet => 'Lokalisieren';
+
+  @override
+  String get pointAtMoon => 'Lokalisieren';
+
+  @override
+  String get pointAtSun => 'Lokalisieren';
+
+  @override
+  String get pointAtObject => 'Lokalisieren';
+
+  @override
+  String get illumination => 'Beleuchtung';
+
+  @override
   String get removeFromMyStars => 'Aus Meine Sterne entfernen';
 
   @override
@@ -449,6 +464,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get movementButton => 'Bewegung';
 
   @override
+  String get musicTurnOff => 'Musik ausschalten';
+
+  @override
+  String get musicTurnOn => 'Musik einschalten';
+
+  @override
   String get searchPlaceholder => 'Stern oder Objekt suchen...';
 
   @override
@@ -803,6 +824,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notificationAlertSubtitle =>
       'Benachrichtigung wenn der Stern aufgeht';
+
+  @override
+  String get notificationAlertSubtitlePlanet =>
+      'Benachrichtigung wenn der Planet aufgeht';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Benachrichtigung wenn das Objekt aufgeht';
 
   @override
   String get visibilityStatusNeverVisible => 'Nie sichtbar';

@@ -32,6 +32,11 @@
   "savedToMyStars": "Yıldızlarım'a kaydedildi",
   "removedFromMyStars": "Yıldızlarım'dan kaldırıldı",
   "pointAtStar": "Yıldızı Göster",
+  "pointAtPlanet": "Gezegeni Göster",
+  "pointAtMoon": "Uyduyu Göster",
+  "pointAtSun": "Güneş'i Göster",
+  "pointAtObject": "Nesneyi Göster",
+  "illumination": "Aydınlanma",
   "removeFromMyStars": "Yıldızlarım'dan Kaldır",
   "saveToMyStars": "Yıldızlarım'a Kaydet",
 
@@ -207,6 +212,8 @@
 
   "atmosphereButton": "Atmosfer",
   "movementButton": "Hareket",
+  "musicTurnOff": "Müziği kapat",
+  "musicTurnOn": "Müziği aç",
   "searchPlaceholder": "Bir yıldız veya nesne ara...",
 
   "welcomeTitle": "Evreni Keşfet",
@@ -333,6 +340,8 @@
 
   "notificationAlertTitle": "Görünürlük Uyarısı",
   "notificationAlertSubtitle": "Yıldız doğduğunda bildirim al",
+  "notificationAlertSubtitlePlanet": "Gezegen doğduğunda bildirim al",
+  "notificationAlertSubtitleObject": "Nesne doğduğunda bildirim al",
 
   "visibilityStatusNeverVisible": "Hiç görünmez",
   "visibilityStatusVisibleNow": "Şu an görünür",

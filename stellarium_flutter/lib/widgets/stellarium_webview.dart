@@ -20,10 +20,18 @@ class SelectedObjectInfo {
   final String displayName;
   final List<String> names;
   final String type;
+  /// Engine model of the object ("star", "jpl_sso" for planets, "dso", ...).
+  /// Null when the source of the selection doesn't know it.
+  final String? model;
   final double? magnitude;
   final double? ra;
   final double? dec;
+  /// Distance from the observer in astronomical units.
   final double? distance;
+  /// Lit fraction of the disc (0-1) for planets and moons.
+  final double? phase;
+  /// Engine type codes, most specific first (e.g. ["Pla", "SSO"]).
+  final List<String> types;
   /// Hipparcos catalog number (if available)
   final int? hip;
   /// Gaia catalog number (if available)
@@ -36,10 +44,13 @@ class SelectedObjectInfo {
     required this.displayName,
     required this.names,
     required this.type,
+    this.model,
     this.magnitude,
     this.ra,
     this.dec,
     this.distance,
+    this.phase,
+    this.types = const [],
     this.hip,
     this.gaia,
     this.skySource,
@@ -59,10 +70,13 @@ class SelectedObjectInfo {
       displayName: json['displayName'] as String? ?? name,
       names: (json['names'] as List<dynamic>?)?.cast<String>() ?? [],
       type: json['type'] as String? ?? 'unknown',
+      model: json['model'] as String?,
       magnitude: (json['vmag'] as num?)?.toDouble(),
       ra: (json['ra'] as num?)?.toDouble(),
       dec: (json['dec'] as num?)?.toDouble(),
       distance: (json['distance'] as num?)?.toDouble(),
+      phase: (json['phase'] as num?)?.toDouble(),
+      types: (json['types'] as List<dynamic>?)?.cast<String>() ?? const [],
       hip: (json['hip'] as num?)?.toInt(),
       gaia: (json['gaia'] as num?)?.toInt(),
       skySource: json['skySource'] as Map<String, dynamic>?,

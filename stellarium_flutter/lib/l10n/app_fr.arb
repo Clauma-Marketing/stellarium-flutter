@@ -32,6 +32,11 @@
   "savedToMyStars": "Ajouté à Mes Etoiles",
   "removedFromMyStars": "Retiré de Mes Etoiles",
   "pointAtStar": "Localiser",
+  "pointAtPlanet": "Localiser",
+  "pointAtMoon": "Localiser",
+  "pointAtSun": "Localiser",
+  "pointAtObject": "Localiser",
+  "illumination": "Illumination",
   "removeFromMyStars": "Retirer de Mes Etoiles",
   "saveToMyStars": "Ajouter à Mes Etoiles",
 
@@ -202,6 +207,8 @@
 
   "atmosphereButton": "Atmosphère",
   "movementButton": "Mouvement",
+  "musicTurnOff": "Couper la musique",
+  "musicTurnOn": "Activer la musique",
   "searchPlaceholder": "Rechercher une étoile ou un objet...",
 
   "welcomeTitle": "Découvrez le Cosmos",
@@ -328,6 +335,8 @@
 
   "notificationAlertTitle": "Alerte de visibilité",
   "notificationAlertSubtitle": "Être notifié quand l'étoile se lève",
+  "notificationAlertSubtitlePlanet": "Être notifié quand la planète se lève",
+  "notificationAlertSubtitleObject": "Être notifié quand l'objet se lève",
 
   "visibilityStatusNeverVisible": "Jamais visible",
   "visibilityStatusVisibleNow": "Visible maintenant",

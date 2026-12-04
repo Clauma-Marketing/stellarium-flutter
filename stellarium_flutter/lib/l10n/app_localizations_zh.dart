@@ -93,6 +93,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pointAtStar => '指向星星';
 
   @override
+  String get pointAtPlanet => '指向行星';
+
+  @override
+  String get pointAtMoon => '指向卫星';
+
+  @override
+  String get pointAtSun => '指向太阳';
+
+  @override
+  String get pointAtObject => '指向天体';
+
+  @override
+  String get illumination => '照明度';
+
+  @override
   String get removeFromMyStars => '从我的星星中移除';
 
   @override
@@ -437,6 +452,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get movementButton => '移动';
 
   @override
+  String get musicTurnOff => '关闭音乐';
+
+  @override
+  String get musicTurnOn => '开启音乐';
+
+  @override
   String get searchPlaceholder => '搜索星星或天体...';
 
   @override
@@ -759,6 +780,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notificationAlertSubtitle => '当星星升起时通知我';
+
+  @override
+  String get notificationAlertSubtitlePlanet => '当行星升起时通知我';
+
+  @override
+  String get notificationAlertSubtitleObject => '当天体升起时通知我';
 
   @override
   String get visibilityStatusNeverVisible => '永远不可见';

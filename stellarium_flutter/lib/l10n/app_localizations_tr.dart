@@ -93,6 +93,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pointAtStar => 'Yıldızı Göster';
 
   @override
+  String get pointAtPlanet => 'Gezegeni Göster';
+
+  @override
+  String get pointAtMoon => 'Uyduyu Göster';
+
+  @override
+  String get pointAtSun => 'Güneş\'i Göster';
+
+  @override
+  String get pointAtObject => 'Nesneyi Göster';
+
+  @override
+  String get illumination => 'Aydınlanma';
+
+  @override
   String get removeFromMyStars => 'Yıldızlarım\'dan Kaldır';
 
   @override
@@ -448,6 +463,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movementButton => 'Hareket';
 
   @override
+  String get musicTurnOff => 'Müziği kapat';
+
+  @override
+  String get musicTurnOn => 'Müziği aç';
+
+  @override
   String get searchPlaceholder => 'Bir yıldız veya nesne ara...';
 
   @override
@@ -798,6 +819,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationAlertSubtitle => 'Yıldız doğduğunda bildirim al';
+
+  @override
+  String get notificationAlertSubtitlePlanet =>
+      'Gezegen doğduğunda bildirim al';
+
+  @override
+  String get notificationAlertSubtitleObject => 'Nesne doğduğunda bildirim al';
 
   @override
   String get visibilityStatusNeverVisible => 'Hiç görünmez';

@@ -280,6 +280,36 @@ abstract class AppLocalizations {
   /// **'Point at Star'**
   String get pointAtStar;
 
+  /// No description provided for @pointAtPlanet.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Planet'**
+  String get pointAtPlanet;
+
+  /// No description provided for @pointAtMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Moon'**
+  String get pointAtMoon;
+
+  /// No description provided for @pointAtSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Sun'**
+  String get pointAtSun;
+
+  /// No description provided for @pointAtObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Object'**
+  String get pointAtObject;
+
+  /// No description provided for @illumination.
+  ///
+  /// In en, this message translates to:
+  /// **'Illumination'**
+  String get illumination;
+
   /// No description provided for @removeFromMyStars.
   ///
   /// In en, this message translates to:
@@ -940,6 +970,18 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get movementButton;
 
+  /// No description provided for @musicTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn music off'**
+  String get musicTurnOff;
+
+  /// No description provided for @musicTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn music on'**
+  String get musicTurnOn;
+
   /// No description provided for @searchPlaceholder.
   ///
   /// In en, this message translates to:
@@ -1581,6 +1623,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get notified when star rises'**
   String get notificationAlertSubtitle;
+
+  /// No description provided for @notificationAlertSubtitlePlanet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when the planet rises'**
+  String get notificationAlertSubtitlePlanet;
+
+  /// No description provided for @notificationAlertSubtitleObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when it rises'**
+  String get notificationAlertSubtitleObject;
 
   /// No description provided for @visibilityStatusNeverVisible.
   ///
