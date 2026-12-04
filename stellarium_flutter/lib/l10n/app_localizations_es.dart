@@ -94,6 +94,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pointAtStar => 'Localizar';
 
   @override
+  String get pointAtPlanet => 'Localizar';
+
+  @override
+  String get pointAtMoon => 'Localizar';
+
+  @override
+  String get pointAtSun => 'Localizar';
+
+  @override
+  String get pointAtObject => 'Localizar';
+
+  @override
+  String get illumination => 'Iluminación';
+
+  @override
   String get removeFromMyStars => 'Eliminar de Mis Estrellas';
 
   @override

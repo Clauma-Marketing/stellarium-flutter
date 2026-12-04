@@ -93,6 +93,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pointAtStar => 'Yıldızı Göster';
 
   @override
+  String get pointAtPlanet => 'Gezegeni Göster';
+
+  @override
+  String get pointAtMoon => 'Uyduyu Göster';
+
+  @override
+  String get pointAtSun => 'Güneş\'i Göster';
+
+  @override
+  String get pointAtObject => 'Nesneyi Göster';
+
+  @override
+  String get illumination => 'Aydınlanma';
+
+  @override
   String get removeFromMyStars => 'Yıldızlarım\'dan Kaldır';
 
   @override

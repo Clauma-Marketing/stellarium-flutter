@@ -32,6 +32,11 @@
   "savedToMyStars": "Yıldızlarım'a kaydedildi",
   "removedFromMyStars": "Yıldızlarım'dan kaldırıldı",
   "pointAtStar": "Yıldızı Göster",
+  "pointAtPlanet": "Gezegeni Göster",
+  "pointAtMoon": "Uyduyu Göster",
+  "pointAtSun": "Güneş'i Göster",
+  "pointAtObject": "Nesneyi Göster",
+  "illumination": "Aydınlanma",
   "removeFromMyStars": "Yıldızlarım'dan Kaldır",
   "saveToMyStars": "Yıldızlarım'a Kaydet",
 

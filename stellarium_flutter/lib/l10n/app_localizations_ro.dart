@@ -93,6 +93,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pointAtStar => 'Localizează steaua';
 
   @override
+  String get pointAtPlanet => 'Localizează planeta';
+
+  @override
+  String get pointAtMoon => 'Localizează luna';
+
+  @override
+  String get pointAtSun => 'Localizează Soarele';
+
+  @override
+  String get pointAtObject => 'Localizează obiectul';
+
+  @override
+  String get illumination => 'Iluminare';
+
+  @override
   String get removeFromMyStars => 'Elimină din Stelele mele';
 
   @override

@@ -2059,8 +2059,18 @@ class _HomeScreenState extends State<HomeScreen>
       magnitude: info.magnitude,
       names: info.names,
       hip: info.hip, // Direct HIP from engine (most reliable)
-      isStar: info.isStar,
+      model: info.model,
+      types: info.types,
+      distanceAu: info.distance,
+      illumination: info.phase,
     );
+
+    // Planets and other non-star objects aren't in the star registry, so
+    // show what the engine knows about them right away
+    if (!basicStarInfo.isStar) {
+      _showStarInfo(basicStarInfo);
+      return;
+    }
 
     // Create a future for the registry lookup (runs in background)
     final registryFuture = _fetchRegistryInfo(info);

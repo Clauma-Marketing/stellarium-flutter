@@ -280,6 +280,36 @@ abstract class AppLocalizations {
   /// **'Point at Star'**
   String get pointAtStar;
 
+  /// No description provided for @pointAtPlanet.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Planet'**
+  String get pointAtPlanet;
+
+  /// No description provided for @pointAtMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Moon'**
+  String get pointAtMoon;
+
+  /// No description provided for @pointAtSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Sun'**
+  String get pointAtSun;
+
+  /// No description provided for @pointAtObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at Object'**
+  String get pointAtObject;
+
+  /// No description provided for @illumination.
+  ///
+  /// In en, this message translates to:
+  /// **'Illumination'**
+  String get illumination;
+
   /// No description provided for @removeFromMyStars.
   ///
   /// In en, this message translates to:

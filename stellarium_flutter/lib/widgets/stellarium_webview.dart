@@ -26,7 +26,12 @@ class SelectedObjectInfo {
   final double? magnitude;
   final double? ra;
   final double? dec;
+  /// Distance from the observer in astronomical units.
   final double? distance;
+  /// Lit fraction of the disc (0-1) for planets and moons.
+  final double? phase;
+  /// Engine type codes, most specific first (e.g. ["Pla", "SSO"]).
+  final List<String> types;
   /// Hipparcos catalog number (if available)
   final int? hip;
   /// Gaia catalog number (if available)
@@ -44,14 +49,12 @@ class SelectedObjectInfo {
     this.ra,
     this.dec,
     this.distance,
+    this.phase,
+    this.types = const [],
     this.hip,
     this.gaia,
     this.skySource,
   });
-
-  /// Whether this is a star (as opposed to a planet, deep sky object,
-  /// satellite, ...). Selections of unknown kind count as stars.
-  bool get isStar => model == null || model == 'star';
 
   /// Check if we have full registry info from skySource (from registration number lookup)
   bool get hasFullRegistryInfo {
@@ -72,6 +75,8 @@ class SelectedObjectInfo {
       ra: (json['ra'] as num?)?.toDouble(),
       dec: (json['dec'] as num?)?.toDouble(),
       distance: (json['distance'] as num?)?.toDouble(),
+      phase: (json['phase'] as num?)?.toDouble(),
+      types: (json['types'] as List<dynamic>?)?.cast<String>() ?? const [],
       hip: (json['hip'] as num?)?.toInt(),
       gaia: (json['gaia'] as num?)?.toInt(),
       skySource: json['skySource'] as Map<String, dynamic>?,

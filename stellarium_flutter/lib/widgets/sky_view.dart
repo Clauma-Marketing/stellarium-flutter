@@ -687,6 +687,8 @@ class SkyViewState extends State<SkyView> {
           ra: (info['ra'] as num?)?.toDouble(),
           dec: (info['dec'] as num?)?.toDouble(),
           distance: (info['distance'] as num?)?.toDouble(),
+          phase: (info['phase'] as num?)?.toDouble(),
+          types: (info['types'] as List?)?.cast<String>() ?? const [],
           hip: (info['hip'] as num?)?.toInt(),
           gaia: (info['gaia'] as num?)?.toInt(),
         );

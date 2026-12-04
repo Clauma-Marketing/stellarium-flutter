@@ -32,6 +32,11 @@
   "savedToMyStars": "Dodano do Moich gwiazd",
   "removedFromMyStars": "Usunięto z Moich gwiazd",
   "pointAtStar": "Wskaż gwiazdę",
+  "pointAtPlanet": "Wskaż planetę",
+  "pointAtMoon": "Wskaż księżyc",
+  "pointAtSun": "Wskaż Słońce",
+  "pointAtObject": "Wskaż obiekt",
+  "illumination": "Oświetlenie",
   "removeFromMyStars": "Usuń z Moich gwiazd",
   "saveToMyStars": "Dodaj do Moich gwiazd",
 

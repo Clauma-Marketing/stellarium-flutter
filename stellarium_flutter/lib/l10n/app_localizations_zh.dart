@@ -93,6 +93,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pointAtStar => '指向星星';
 
   @override
+  String get pointAtPlanet => '指向行星';
+
+  @override
+  String get pointAtMoon => '指向卫星';
+
+  @override
+  String get pointAtSun => '指向太阳';
+
+  @override
+  String get pointAtObject => '指向天体';
+
+  @override
+  String get illumination => '照明度';
+
+  @override
   String get removeFromMyStars => '从我的星星中移除';
 
   @override

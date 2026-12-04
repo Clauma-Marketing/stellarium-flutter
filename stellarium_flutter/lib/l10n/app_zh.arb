@@ -31,6 +31,11 @@
   "savedToMyStars": "已保存到我的星星",
   "removedFromMyStars": "已从我的星星中移除",
   "pointAtStar": "指向星星",
+  "pointAtPlanet": "指向行星",
+  "pointAtMoon": "指向卫星",
+  "pointAtSun": "指向太阳",
+  "pointAtObject": "指向天体",
+  "illumination": "照明度",
   "removeFromMyStars": "从我的星星中移除",
   "saveToMyStars": "保存到我的星星",
 

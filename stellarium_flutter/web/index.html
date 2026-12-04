@@ -402,6 +402,42 @@
       }
     };
 
+    // Facts about an object read from the engine: brightness, position
+    // (degrees), distance (AU), lit fraction and type codes. Works for stars
+    // as well as planets and other objects; unknown values are null.
+    function getObjFacts(obj) {
+      var facts = { vmag: null, ra: null, dec: null, distance: null, phase: null, types: [] };
+      try {
+        var stel = window.stellarium;
+        var obs = stel.core.observer;
+        var num = function(key) {
+          try {
+            var v = obj.getInfo(key, obs);
+            return (typeof v === 'number' && isFinite(v)) ? v : null;
+          } catch (e) { return null; }
+        };
+        facts.vmag = num('vmag');
+        facts.distance = num('distance');
+        facts.phase = num('phase');
+        try {
+          var radec = obj.getInfo('radec', obs);
+          if (radec) {
+            var sph = stel.c2s(radec);
+            if (isFinite(sph[0]) && isFinite(sph[1])) {
+              var ra = sph[0] * stel.R2D;
+              facts.ra = ra < 0 ? ra + 360 : ra;
+              facts.dec = sph[1] * stel.R2D;
+            }
+          }
+        } catch (e) {}
+        try {
+          var data = obj.jsonData;
+          if (data && data.types) facts.types = data.types;
+        } catch (e) {}
+      } catch (e) {}
+      return facts;
+    }
+
     // Engine model of an object ("star", "jpl_sso", "dso", ...), so the app can
     // tell stars from planets and other objects. Null when unknown.
     function getObjModel(obj, skySource) {
@@ -476,10 +512,7 @@
             names: names || [],
             type: selection.type || 'unknown',
             model: getObjModel(selection, null),
-            vmag: selection.vmag,
-            ra: selection.ra !== undefined ? selection.ra * stel.R2D : null,
-            dec: selection.de !== undefined ? selection.de * stel.R2D : null,
-            distance: selection.distance,
+            ...getObjFacts(selection),
             hip: hip,
             gaia: gaia
           };
@@ -652,10 +685,7 @@
           names: names.length > 0 ? names : [displayName],
           type: obj.type || 'unknown',
           model: getObjModel(obj, skySource),
-          vmag: obj.vmag,
-          ra: obj.ra !== undefined ? obj.ra * stel.R2D : null,
-          dec: obj.de !== undefined ? obj.de * stel.R2D : null,
-          distance: obj.distance,
+          ...getObjFacts(obj),
           skySource: skySource
         };
       },

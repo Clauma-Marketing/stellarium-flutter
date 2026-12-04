@@ -32,6 +32,11 @@
   "savedToMyStars": "Zu Meine Sterne hinzugefügt",
   "removedFromMyStars": "Aus Meine Sterne entfernt",
   "pointAtStar": "Lokalisieren",
+  "pointAtPlanet": "Lokalisieren",
+  "pointAtMoon": "Lokalisieren",
+  "pointAtSun": "Lokalisieren",
+  "pointAtObject": "Lokalisieren",
+  "illumination": "Beleuchtung",
   "removeFromMyStars": "Aus Meine Sterne entfernen",
   "saveToMyStars": "Zu Meine Sterne hinzufügen",
 

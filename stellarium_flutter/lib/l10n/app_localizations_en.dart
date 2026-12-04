@@ -93,6 +93,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointAtStar => 'Point at Star';
 
   @override
+  String get pointAtPlanet => 'Point at Planet';
+
+  @override
+  String get pointAtMoon => 'Point at Moon';
+
+  @override
+  String get pointAtSun => 'Point at Sun';
+
+  @override
+  String get pointAtObject => 'Point at Object';
+
+  @override
+  String get illumination => 'Illumination';
+
+  @override
   String get removeFromMyStars => 'Remove from My Stars';
 
   @override

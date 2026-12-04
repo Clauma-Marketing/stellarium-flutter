@@ -32,6 +32,11 @@
   "savedToMyStars": "Salvată în Stelele mele",
   "removedFromMyStars": "Eliminată din Stelele mele",
   "pointAtStar": "Localizează steaua",
+  "pointAtPlanet": "Localizează planeta",
+  "pointAtMoon": "Localizează luna",
+  "pointAtSun": "Localizează Soarele",
+  "pointAtObject": "Localizează obiectul",
+  "illumination": "Iluminare",
   "removeFromMyStars": "Elimină din Stelele mele",
   "saveToMyStars": "Salvează în Stelele mele",
 

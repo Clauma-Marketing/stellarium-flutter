@@ -32,6 +32,11 @@
   "savedToMyStars": "Salvata in Le mie stelle",
   "removedFromMyStars": "Rimossa da Le mie stelle",
   "pointAtStar": "Punta alla stella",
+  "pointAtPlanet": "Punta al pianeta",
+  "pointAtMoon": "Punta alla luna",
+  "pointAtSun": "Punta al Sole",
+  "pointAtObject": "Punta all'oggetto",
+  "illumination": "Illuminazione",
   "removeFromMyStars": "Rimuovi da Le mie stelle",
   "saveToMyStars": "Salva in Le mie stelle",
 

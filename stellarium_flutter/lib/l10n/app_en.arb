@@ -32,6 +32,11 @@
   "savedToMyStars": "Saved to My Stars",
   "removedFromMyStars": "Removed from My Stars",
   "pointAtStar": "Point at Star",
+  "pointAtPlanet": "Point at Planet",
+  "pointAtMoon": "Point at Moon",
+  "pointAtSun": "Point at Sun",
+  "pointAtObject": "Point at Object",
+  "illumination": "Illumination",
   "removeFromMyStars": "Remove from My Stars",
   "saveToMyStars": "Save to My Stars",
 

@@ -93,6 +93,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pointAtStar => 'Wskaż gwiazdę';
 
   @override
+  String get pointAtPlanet => 'Wskaż planetę';
+
+  @override
+  String get pointAtMoon => 'Wskaż księżyc';
+
+  @override
+  String get pointAtSun => 'Wskaż Słońce';
+
+  @override
+  String get pointAtObject => 'Wskaż obiekt';
+
+  @override
+  String get illumination => 'Oświetlenie';
+
+  @override
   String get removeFromMyStars => 'Usuń z Moich gwiazd';
 
   @override
