@@ -940,6 +940,18 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get movementButton;
 
+  /// No description provided for @musicTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn music off'**
+  String get musicTurnOff;
+
+  /// No description provided for @musicTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn music on'**
+  String get musicTurnOn;
+
   /// No description provided for @searchPlaceholder.
   ///
   /// In en, this message translates to:

@@ -448,6 +448,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movementButton => 'Hareket';
 
   @override
+  String get musicTurnOff => 'Müziği kapat';
+
+  @override
+  String get musicTurnOn => 'Müziği aç';
+
+  @override
   String get searchPlaceholder => 'Bir yıldız veya nesne ara...';
 
   @override

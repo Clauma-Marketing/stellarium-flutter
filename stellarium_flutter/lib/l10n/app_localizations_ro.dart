@@ -453,6 +453,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get movementButton => 'Mișcare';
 
   @override
+  String get musicTurnOff => 'Oprește muzica';
+
+  @override
+  String get musicTurnOn => 'Pornește muzica';
+
+  @override
   String get searchPlaceholder => 'Caută o stea sau un obiect...';
 
   @override

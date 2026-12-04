@@ -199,6 +199,8 @@
 
   "atmosphereButton": "大气层",
   "movementButton": "移动",
+  "musicTurnOff": "关闭音乐",
+  "musicTurnOn": "开启音乐",
   "searchPlaceholder": "搜索星星或天体...",
 
   "welcomeTitle": "探索宇宙",
