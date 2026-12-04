@@ -207,6 +207,8 @@
 
   "atmosphereButton": "Atmosfera",
   "movementButton": "Movimento",
+  "musicTurnOff": "Disattiva musica",
+  "musicTurnOn": "Attiva musica",
   "searchPlaceholder": "Cerca una stella o un oggetto...",
 
   "welcomeTitle": "Scopri il cosmo",

@@ -447,6 +447,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get movementButton => 'Ruch';
 
   @override
+  String get musicTurnOff => 'Wyłącz muzykę';
+
+  @override
+  String get musicTurnOn => 'Włącz muzykę';
+
+  @override
   String get searchPlaceholder => 'Szukaj gwiazdy lub obiektu...';
 
   @override

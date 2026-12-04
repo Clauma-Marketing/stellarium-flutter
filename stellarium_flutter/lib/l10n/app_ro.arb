@@ -207,6 +207,8 @@
 
   "atmosphereButton": "Atmosferă",
   "movementButton": "Mișcare",
+  "musicTurnOff": "Oprește muzica",
+  "musicTurnOn": "Pornește muzica",
   "searchPlaceholder": "Caută o stea sau un obiect...",
 
   "welcomeTitle": "Descoperă cosmosul",

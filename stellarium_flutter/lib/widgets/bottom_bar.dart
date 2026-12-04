@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/background_music_service.dart';
 
 /// A search suggestion item
 class SearchSuggestion {
@@ -81,24 +82,65 @@ class MainButtonsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    final music = BackgroundMusicService.instance;
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        MainButton(
-          icon: Icons.wb_sunny_outlined,
-          label: l10n.atmosphereButton,
-          isActive: atmosphereEnabled,
-          onTap: onAtmosphereTap,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            MainButton(
+              icon: Icons.wb_sunny_outlined,
+              label: l10n.atmosphereButton,
+              isActive: atmosphereEnabled,
+              onTap: onAtmosphereTap,
+            ),
+            Opacity(
+              opacity: gyroscopeAvailable ? 1.0 : 0.3,
+              child: MainButton(
+                icon: Icons.screen_rotation,
+                label: l10n.movementButton,
+                isActive: gyroscopeEnabled && gyroscopeAvailable,
+                onTap: gyroscopeAvailable ? onGyroscopeTap : () {},
+              ),
+            ),
+          ],
         ),
-        Opacity(
-          opacity: gyroscopeAvailable ? 1.0 : 0.3,
-          child: MainButton(
-            icon: Icons.screen_rotation,
-            label: l10n.movementButton,
-            isActive: gyroscopeEnabled && gyroscopeAvailable,
-            onTap: gyroscopeAvailable ? onGyroscopeTap : () {},
+        // Small background-music toggle in the bottom-right corner
+        if (music.isSupported)
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: music.enabled,
+              builder: (context, musicEnabled, _) {
+                final label =
+                    musicEnabled ? l10n.musicTurnOff : l10n.musicTurnOn;
+                return Tooltip(
+                  message: label,
+                  child: Semantics(
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => music.setEnabled(!musicEnabled),
+                      child: Padding(
+                        // Small icon, finger-sized tap target
+                        padding: const EdgeInsets.fromLTRB(14, 14, 2, 2),
+                        child: Icon(
+                          musicEnabled ? Icons.music_note : Icons.music_off,
+                          size: 18,
+                          color: Colors.white
+                              .withValues(alpha: musicEnabled ? 0.7 : 0.4),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }

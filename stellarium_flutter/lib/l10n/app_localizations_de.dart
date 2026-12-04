@@ -449,6 +449,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get movementButton => 'Bewegung';
 
   @override
+  String get musicTurnOff => 'Musik ausschalten';
+
+  @override
+  String get musicTurnOn => 'Musik einschalten';
+
+  @override
   String get searchPlaceholder => 'Stern oder Objekt suchen...';
 
   @override

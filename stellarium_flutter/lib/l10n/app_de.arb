@@ -200,6 +200,8 @@
 
   "atmosphereButton": "Atmosphäre",
   "movementButton": "Bewegung",
+  "musicTurnOff": "Musik ausschalten",
+  "musicTurnOn": "Musik einschalten",
   "searchPlaceholder": "Stern oder Objekt suchen...",
 
   "welcomeTitle": "Entdecke den Kosmos",

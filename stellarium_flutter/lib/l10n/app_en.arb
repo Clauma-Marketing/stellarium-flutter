@@ -207,6 +207,8 @@
 
   "atmosphereButton": "Atmosphere",
   "movementButton": "Movement",
+  "musicTurnOff": "Turn music off",
+  "musicTurnOn": "Turn music on",
   "searchPlaceholder": "Search for a star or object...",
 
   "welcomeTitle": "Discover the Cosmos",

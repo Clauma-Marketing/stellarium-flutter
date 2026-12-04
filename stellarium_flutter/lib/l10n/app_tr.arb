@@ -207,6 +207,8 @@
 
   "atmosphereButton": "Atmosfer",
   "movementButton": "Hareket",
+  "musicTurnOff": "Müziği kapat",
+  "musicTurnOn": "Müziği aç",
   "searchPlaceholder": "Bir yıldız veya nesne ara...",
 
   "welcomeTitle": "Evreni Keşfet",

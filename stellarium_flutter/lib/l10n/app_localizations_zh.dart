@@ -437,6 +437,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get movementButton => '移动';
 
   @override
+  String get musicTurnOff => '关闭音乐';
+
+  @override
+  String get musicTurnOn => '开启音乐';
+
+  @override
   String get searchPlaceholder => '搜索星星或天体...';
 
   @override
