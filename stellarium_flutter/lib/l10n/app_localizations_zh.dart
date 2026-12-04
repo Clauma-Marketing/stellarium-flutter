@@ -782,6 +782,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationAlertSubtitle => '当星星升起时通知我';
 
   @override
+  String get notificationAlertSubtitlePlanet => '当行星升起时通知我';
+
+  @override
+  String get notificationAlertSubtitleObject => '当天体升起时通知我';
+
+  @override
   String get visibilityStatusNeverVisible => '永远不可见';
 
   @override

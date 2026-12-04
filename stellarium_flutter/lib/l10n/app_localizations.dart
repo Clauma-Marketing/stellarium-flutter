@@ -1624,6 +1624,18 @@ abstract class AppLocalizations {
   /// **'Get notified when star rises'**
   String get notificationAlertSubtitle;
 
+  /// No description provided for @notificationAlertSubtitlePlanet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when the planet rises'**
+  String get notificationAlertSubtitlePlanet;
+
+  /// No description provided for @notificationAlertSubtitleObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when it rises'**
+  String get notificationAlertSubtitleObject;
+
   /// No description provided for @visibilityStatusNeverVisible.
   ///
   /// In en, this message translates to:

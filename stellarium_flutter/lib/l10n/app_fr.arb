@@ -335,6 +335,8 @@
 
   "notificationAlertTitle": "Alerte de visibilité",
   "notificationAlertSubtitle": "Être notifié quand l'étoile se lève",
+  "notificationAlertSubtitlePlanet": "Être notifié quand la planète se lève",
+  "notificationAlertSubtitleObject": "Être notifié quand l'objet se lève",
 
   "visibilityStatusNeverVisible": "Jamais visible",
   "visibilityStatusVisibleNow": "Visible maintenant",

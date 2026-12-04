@@ -340,6 +340,8 @@
 
   "notificationAlertTitle": "Alertă de vizibilitate",
   "notificationAlertSubtitle": "Primește o notificare când steaua răsare",
+  "notificationAlertSubtitlePlanet": "Primește o notificare când planeta răsare",
+  "notificationAlertSubtitleObject": "Primește o notificare când obiectul răsare",
 
   "visibilityStatusNeverVisible": "Niciodată vizibilă",
   "visibilityStatusVisibleNow": "Vizibilă acum",

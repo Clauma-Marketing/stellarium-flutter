@@ -333,6 +333,8 @@
 
   "notificationAlertTitle": "Sichtbarkeits-Alarm",
   "notificationAlertSubtitle": "Benachrichtigung wenn der Stern aufgeht",
+  "notificationAlertSubtitlePlanet": "Benachrichtigung wenn der Planet aufgeht",
+  "notificationAlertSubtitleObject": "Benachrichtigung wenn das Objekt aufgeht",
 
   "visibilityStatusNeverVisible": "Nie sichtbar",
   "visibilityStatusVisibleNow": "Jetzt sichtbar",

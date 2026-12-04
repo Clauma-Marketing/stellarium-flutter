@@ -340,6 +340,8 @@
 
   "notificationAlertTitle": "Avviso di visibilità",
   "notificationAlertSubtitle": "Ricevi una notifica quando la stella sorge",
+  "notificationAlertSubtitlePlanet": "Ricevi una notifica quando il pianeta sorge",
+  "notificationAlertSubtitleObject": "Ricevi una notifica quando sorge",
 
   "visibilityStatusNeverVisible": "Mai visibile",
   "visibilityStatusVisibleNow": "Visibile ora",

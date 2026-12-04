@@ -816,6 +816,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationAlertSubtitle => 'Get notified when star rises';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Get notified when the planet rises';
+
+  @override
+  String get notificationAlertSubtitleObject => 'Get notified when it rises';
+
+  @override
   String get visibilityStatusNeverVisible => 'Never visible';
 
   @override

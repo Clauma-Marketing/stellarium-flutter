@@ -340,6 +340,8 @@
 
   "notificationAlertTitle": "Visibility Alert",
   "notificationAlertSubtitle": "Get notified when star rises",
+  "notificationAlertSubtitlePlanet": "Get notified when the planet rises",
+  "notificationAlertSubtitleObject": "Get notified when it rises",
 
   "visibilityStatusNeverVisible": "Never visible",
   "visibilityStatusVisibleNow": "Visible now",

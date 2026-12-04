@@ -340,6 +340,8 @@
 
   "notificationAlertTitle": "Alert widoczności",
   "notificationAlertSubtitle": "Otrzymaj powiadomienie, gdy gwiazda wzejdzie",
+  "notificationAlertSubtitlePlanet": "Otrzymaj powiadomienie, gdy planeta wzejdzie",
+  "notificationAlertSubtitleObject": "Otrzymaj powiadomienie, gdy obiekt wzejdzie",
 
   "visibilityStatusNeverVisible": "Nigdy niewidoczna",
   "visibilityStatusVisibleNow": "Widoczna teraz",

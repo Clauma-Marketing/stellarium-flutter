@@ -833,6 +833,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Être notifié quand l\'étoile se lève';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Être notifié quand la planète se lève';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Être notifié quand l\'objet se lève';
+
+  @override
   String get visibilityStatusNeverVisible => 'Jamais visible';
 
   @override

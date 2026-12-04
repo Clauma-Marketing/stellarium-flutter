@@ -335,6 +335,8 @@
 
   "notificationAlertTitle": "Alerta de visibilidad",
   "notificationAlertSubtitle": "Recibir notificación cuando la estrella salga",
+  "notificationAlertSubtitlePlanet": "Recibir notificación cuando el planeta salga",
+  "notificationAlertSubtitleObject": "Recibir notificación cuando salga",
 
   "visibilityStatusNeverVisible": "Nunca visible",
   "visibilityStatusVisibleNow": "Visible ahora",

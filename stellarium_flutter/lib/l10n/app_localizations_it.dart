@@ -833,6 +833,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ricevi una notifica quando la stella sorge';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Ricevi una notifica quando il pianeta sorge';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Ricevi una notifica quando sorge';
+
+  @override
   String get visibilityStatusNeverVisible => 'Mai visibile';
 
   @override

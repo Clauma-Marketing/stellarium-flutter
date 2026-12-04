@@ -832,6 +832,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Primește o notificare când steaua răsare';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Primește o notificare când planeta răsare';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Primește o notificare când obiectul răsare';
+
+  @override
   String get visibilityStatusNeverVisible => 'Niciodată vizibilă';
 
   @override

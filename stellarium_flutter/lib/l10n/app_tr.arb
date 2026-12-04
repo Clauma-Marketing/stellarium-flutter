@@ -340,6 +340,8 @@
 
   "notificationAlertTitle": "Görünürlük Uyarısı",
   "notificationAlertSubtitle": "Yıldız doğduğunda bildirim al",
+  "notificationAlertSubtitlePlanet": "Gezegen doğduğunda bildirim al",
+  "notificationAlertSubtitleObject": "Nesne doğduğunda bildirim al",
 
   "visibilityStatusNeverVisible": "Hiç görünmez",
   "visibilityStatusVisibleNow": "Şu an görünür",

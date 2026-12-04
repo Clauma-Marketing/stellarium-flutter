@@ -826,6 +826,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigung wenn der Stern aufgeht';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Benachrichtigung wenn der Planet aufgeht';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Benachrichtigung wenn das Objekt aufgeht';
+
+  @override
   String get visibilityStatusNeverVisible => 'Nie sichtbar';
 
   @override

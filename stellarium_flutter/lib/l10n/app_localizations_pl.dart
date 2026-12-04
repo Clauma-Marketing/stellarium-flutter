@@ -823,6 +823,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Otrzymaj powiadomienie, gdy gwiazda wzejdzie';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Otrzymaj powiadomienie, gdy planeta wzejdzie';
+
+  @override
+  String get notificationAlertSubtitleObject =>
+      'Otrzymaj powiadomienie, gdy obiekt wzejdzie';
+
+  @override
   String get visibilityStatusNeverVisible => 'Nigdy niewidoczna';
 
   @override

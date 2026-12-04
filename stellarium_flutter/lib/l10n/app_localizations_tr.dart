@@ -821,6 +821,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationAlertSubtitle => 'Yıldız doğduğunda bildirim al';
 
   @override
+  String get notificationAlertSubtitlePlanet =>
+      'Gezegen doğduğunda bildirim al';
+
+  @override
+  String get notificationAlertSubtitleObject => 'Nesne doğduğunda bildirim al';
+
+  @override
   String get visibilityStatusNeverVisible => 'Hiç görünmez';
 
   @override

@@ -942,6 +942,20 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
     }
   }
 
+  /// Subtitle of the visibility alert toggle, worded for the kind of object
+  String _alertSubtitle(AppLocalizations l10n) {
+    switch (_kind) {
+      case SkyObjectKind.star:
+        return l10n.notificationAlertSubtitle;
+      case SkyObjectKind.planet:
+        return l10n.notificationAlertSubtitlePlanet;
+      case SkyObjectKind.moon:
+      case SkyObjectKind.sun:
+      case SkyObjectKind.other:
+        return l10n.notificationAlertSubtitleObject;
+    }
+  }
+
   /// Distance of a solar system object: AU, or km when it is as close as a moon
   static String _formatDistanceAu(double au) {
     if (au < 0.01) return '${(au * 149597870.7).round()} km';
@@ -2448,7 +2462,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                   ),
                 ),
                 Text(
-                  AppLocalizations.of(context)!.notificationAlertSubtitle,
+                  _alertSubtitle(AppLocalizations.of(context)!),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 11,

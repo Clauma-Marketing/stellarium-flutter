@@ -334,6 +334,8 @@
 
   "notificationAlertTitle": "可见性提醒",
   "notificationAlertSubtitle": "当星星升起时通知我",
+  "notificationAlertSubtitlePlanet": "当行星升起时通知我",
+  "notificationAlertSubtitleObject": "当天体升起时通知我",
 
   "visibilityStatusNeverVisible": "永远不可见",
   "visibilityStatusVisibleNow": "当前可见",
