@@ -682,6 +682,7 @@ class SkyViewState extends State<SkyView> {
           displayName: info['name'] as String? ?? 'Unknown',
           names: (info['names'] as List?)?.cast<String>() ?? [],
           type: info['type'] as String? ?? 'unknown',
+          model: info['model'] as String?,
           magnitude: (info['vmag'] as num?)?.toDouble(),
           ra: (info['ra'] as num?)?.toDouble(),
           dec: (info['dec'] as num?)?.toDouble(),

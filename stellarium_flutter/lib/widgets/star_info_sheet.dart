@@ -149,6 +149,10 @@ class StarInfo {
     this.names = const [],
   });
 
+  /// Whether this object is a star. Planets, deep sky objects, satellites and
+  /// the like can't be named, so the naming offer is only shown for stars.
+  bool get isStar => model == 'star';
+
   /// Get HIP identifier formatted as "HIP {number}" for persistent labels
   /// Searches modelData.identifier first, then names array
   /// Returns null if no HIP number is found
@@ -248,6 +252,7 @@ class StarInfo {
     String? spectralType,
     List<String>? names,
     int? hip,
+    bool isStar = true,
   }) {
     // Extract catalog ID - prefer direct HIP if available
     String catalogId = '';
@@ -272,7 +277,7 @@ class StarInfo {
 
     return StarInfo(
       found: true,
-      model: 'star',
+      model: isStar ? 'star' : 'other',
       shortName: name,
       names: names ?? [],
       modelData: StarModelData(
@@ -284,7 +289,7 @@ class StarInfo {
         j2000Dec: dec != null ? _formatDec(dec) : '',
         j2000Ra: ra != null ? _formatRa(ra) : '',
         vMagnitude: magnitude,
-        objectType: 'Star',
+        objectType: isStar ? 'Star' : '',
         isDoubleOrMultiple: false,
       ),
       isRegistered: false,
@@ -861,6 +866,14 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
   /// Get the effective star info (registry data if available, otherwise basic)
   StarInfo get _effectiveStarInfo => _registryInfo ?? widget.starInfo;
 
+  /// Offer to name the object only when it is an unregistered star - never
+  /// for planets or other non-star objects.
+  bool get _canOfferNaming =>
+      widget.onNameStar != null &&
+      widget.starInfo.isStar &&
+      _effectiveStarInfo.isStar &&
+      !_effectiveStarInfo.isRegistered;
+
   @override
   void dispose() {
     SavedStarsService.instance.removeListener(_onServiceChanged);
@@ -1105,8 +1118,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         ],
 
         // "Name this star" button (if not registered and not loading)
-        if (!starInfo.isRegistered &&
-            widget.onNameStar != null) ...[
+        if (_canOfferNaming) ...[
           _buildNameStarCard(context),
           const SizedBox(height: 20),
         ],
@@ -1384,7 +1396,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
     ];
 
     final offerNaming =
-        !starInfo.isRegistered && !removed && widget.onNameStar != null;
+        _canOfferNaming && !removed;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -2059,6 +2059,7 @@ class _HomeScreenState extends State<HomeScreen>
       magnitude: info.magnitude,
       names: info.names,
       hip: info.hip, // Direct HIP from engine (most reliable)
+      isStar: info.isStar,
     );
 
     // Create a future for the registry lookup (runs in background)

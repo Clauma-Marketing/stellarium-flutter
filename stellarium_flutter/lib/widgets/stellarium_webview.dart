@@ -20,6 +20,9 @@ class SelectedObjectInfo {
   final String displayName;
   final List<String> names;
   final String type;
+  /// Engine model of the object ("star", "jpl_sso" for planets, "dso", ...).
+  /// Null when the source of the selection doesn't know it.
+  final String? model;
   final double? magnitude;
   final double? ra;
   final double? dec;
@@ -36,6 +39,7 @@ class SelectedObjectInfo {
     required this.displayName,
     required this.names,
     required this.type,
+    this.model,
     this.magnitude,
     this.ra,
     this.dec,
@@ -44,6 +48,10 @@ class SelectedObjectInfo {
     this.gaia,
     this.skySource,
   });
+
+  /// Whether this is a star (as opposed to a planet, deep sky object,
+  /// satellite, ...). Selections of unknown kind count as stars.
+  bool get isStar => model == null || model == 'star';
 
   /// Check if we have full registry info from skySource (from registration number lookup)
   bool get hasFullRegistryInfo {
@@ -59,6 +67,7 @@ class SelectedObjectInfo {
       displayName: json['displayName'] as String? ?? name,
       names: (json['names'] as List<dynamic>?)?.cast<String>() ?? [],
       type: json['type'] as String? ?? 'unknown',
+      model: json['model'] as String?,
       magnitude: (json['vmag'] as num?)?.toDouble(),
       ra: (json['ra'] as num?)?.toDouble(),
       dec: (json['dec'] as num?)?.toDouble(),

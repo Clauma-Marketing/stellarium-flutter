@@ -510,6 +510,17 @@
       });
     }
 
+    // Engine model of an object ("star", "jpl_sso", "dso", ...), so the app can
+    // tell stars from planets and other objects. Null when unknown.
+    function getObjModel(obj, skySource) {
+      if (skySource && skySource.model) return skySource.model;
+      try {
+        var data = obj ? obj.jsonData : null;
+        if (data && data.model) return data.model;
+      } catch (e) {}
+      return null;
+    }
+
     // API for Flutter to call
     window.stellariumAPI = {
       setLocation: function(lat, lon, alt) {
@@ -956,6 +967,7 @@
           name: displayName,
           names: names.length > 0 ? names : [displayName],
           type: obj.type || 'unknown',
+          model: getObjModel(obj, skySource),
           vmag: obj.vmag,
           ra: obj.ra !== undefined ? obj.ra * stel.R2D : null,
           dec: obj.de !== undefined ? obj.de * stel.R2D : null,
@@ -1175,6 +1187,7 @@
             name: (names && names.length > 0) ? names[0] : 'Unknown',
             names: names || [],
             type: selection.type || 'unknown',
+            model: getObjModel(selection, null),
             vmag: selection.vmag,
             ra: selection.ra * stel.R2D,
             dec: selection.de * stel.R2D,
@@ -1281,6 +1294,7 @@
             name: (names && names.length > 0) ? names[0] : 'Unknown',
             names: names || [],
             type: selection.type || 'unknown',
+            model: getObjModel(selection, null),
             vmag: selection.vmag,
             ra: selection.ra !== undefined ? selection.ra * stel.R2D : null,
             dec: selection.de !== undefined ? selection.de * stel.R2D : null,
@@ -1326,6 +1340,7 @@
                 name: (names && names.length > 0) ? names[0] : 'Unknown',
                 names: names || [],
                 type: selection.type || 'unknown',
+                model: getObjModel(selection, null),
                 vmag: selection.vmag,
                 ra: selection.ra !== undefined ? selection.ra * stel.R2D : null,
                 dec: selection.de !== undefined ? selection.de * stel.R2D : null,
@@ -1419,6 +1434,7 @@
             name: name,
             names: names || [],
             type: selection.type || 'unknown',
+            model: getObjModel(selection, null),
             vmag: selection.vmag,
             ra: selection.ra !== undefined ? selection.ra * stel.R2D : null,
             dec: selection.de !== undefined ? selection.de * stel.R2D : null,
