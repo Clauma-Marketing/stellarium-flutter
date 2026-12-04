@@ -120,6 +120,7 @@ dependencies:
 
   # Audio player for background music
   just_audio: ^0.9.40
+  audio_session: ^0.1.25
   flutter_timezone: ^5.1.0
   geocoding: ^4.0.0
 

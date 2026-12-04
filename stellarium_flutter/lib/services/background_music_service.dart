@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +29,7 @@ class BackgroundMusicService {
     if (enabled.value == value) return;
     enabled.value = value;
     if (value) {
+      // The user asked for the music, so play it even over other audio.
       unawaited(resume());
     } else {
       unawaited(pause());
@@ -58,7 +60,25 @@ class BackgroundMusicService {
     }
 
     try {
-      _player = AudioPlayer();
+      // Play as ambient sound so the app never stops or ducks music, podcasts
+      // or calls from other apps. On iOS this also follows the silent switch.
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.ambient,
+        avAudioSessionMode: AVAudioSessionMode.defaultMode,
+        androidAudioAttributes: AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.music,
+          usage: AndroidAudioUsage.game,
+        ),
+        androidWillPauseWhenDucked: false,
+      ));
+
+      // On Android, taking audio focus is what pauses other apps, so play
+      // without requesting it.
+      _player = AudioPlayer(
+        handleAudioSessionActivation:
+            defaultTargetPlatform != TargetPlatform.android,
+      );
 
       debugPrint('BackgroundMusicService: Loading asset...');
       // Load the music from assets with timeout to prevent blocking
@@ -79,6 +99,13 @@ class BackgroundMusicService {
       // The user may have muted the music (now or in an earlier launch).
       if (!enabled.value) return;
 
+      // Stay quiet if the user is already listening to something else; they
+      // can still start the music with the toggle.
+      if (await _isOtherAudioPlaying()) {
+        debugPrint('BackgroundMusicService: Other audio playing, not starting');
+        return;
+      }
+
       debugPrint('BackgroundMusicService: Starting playback...');
       // play() only completes once playback stops, so don't await it.
       unawaited(_player!.play());
@@ -89,6 +116,21 @@ class BackgroundMusicService {
       _player?.dispose();
       _player = null;
     }
+  }
+
+  /// Whether another app is playing audio right now.
+  Future<bool> _isOtherAudioPlaying() async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        return await AVAudioSession().isOtherAudioPlaying;
+      }
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return await AndroidAudioManager().isMusicActive();
+      }
+    } catch (e) {
+      debugPrint('Error checking for other audio: $e');
+    }
+    return false;
   }
 
   /// Stop the background music.
