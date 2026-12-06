@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:Night_Sky_Guide/services/saved_stars_service.dart';
 import 'package:Night_Sky_Guide/utils/binary_pair.dart';
+import 'package:Night_Sky_Guide/widgets/binary_pair_diagram.dart';
 import 'package:Night_Sky_Guide/widgets/star_info_sheet.dart';
 
 /// A registry lookup answer for a normal registration, as production sends
@@ -250,6 +251,29 @@ void main() {
       final star = SavedStar(
           id: 'HIP3821', displayName: 'Anna & Ben', secondName: 'Ben');
       expect(star.hasSecondStarPosition, isFalse);
+    });
+  });
+
+  group('BinaryPairDiagram', () {
+    test('draws north up and east to the left', () {
+      final north = BinaryPairDiagram.pairDirection(0);
+      expect(north.dx, closeTo(0, 1e-9));
+      expect(north.dy, closeTo(-1, 1e-9));
+      final east = BinaryPairDiagram.pairDirection(90);
+      expect(east.dx, closeTo(-1, 1e-9));
+      expect(east.dy, closeTo(0, 1e-9));
+    });
+
+    test('puts the stars side by side without a position angle', () {
+      expect(BinaryPairDiagram.pairDirection(null).dx, 1);
+      expect(BinaryPairDiagram.pairDirection(double.nan).dx, 1);
+    });
+
+    test('draws the brighter star bigger', () {
+      final bright = BinaryPairDiagram.starRadius(3.4, fallback: 5);
+      final faint = BinaryPairDiagram.starRadius(7.5, fallback: 5);
+      expect(bright, greaterThan(faint));
+      expect(BinaryPairDiagram.starRadius(null, fallback: 5), 5);
     });
   });
 }

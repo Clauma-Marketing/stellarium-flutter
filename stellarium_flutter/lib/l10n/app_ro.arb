@@ -434,5 +434,6 @@
   "binaryPairTitle": "Pereche de stele binare",
   "binaryPairStarA": "Steaua A",
   "binaryPairStarB": "Steaua B",
-  "binaryPairSeparation": "Distanță"
+  "binaryPairSeparation": "Distanță",
+  "binaryPairTwoNames": "Două stele, două nume"
 }

@@ -987,4 +987,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get binaryPairSeparation => 'Aralarındaki mesafe';
+
+  @override
+  String get binaryPairTwoNames => 'İki yıldız, iki isim';
 }

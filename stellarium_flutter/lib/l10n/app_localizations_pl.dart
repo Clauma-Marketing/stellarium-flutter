@@ -991,4 +991,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get binaryPairSeparation => 'Odległość';
+
+  @override
+  String get binaryPairTwoNames => 'Dwie gwiazdy, dwa imiona';
 }

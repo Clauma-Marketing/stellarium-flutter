@@ -12,6 +12,7 @@ import '../services/notification_preferences.dart';
 import '../services/saved_stars_service.dart';
 import '../utils/binary_pair.dart';
 import '../utils/star_visibility.dart';
+import 'binary_pair_diagram.dart';
 
 /// Star registration info from the celestial registry API
 class StarRegistryInfo {
@@ -1237,6 +1238,16 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
           const SizedBox(height: 20),
         ],
 
+        // Both stars of a binary pair with two names. First thing in the
+        // sheet, so it is obvious that two stars were named.
+        if (starInfo.isRegistered &&
+            registryInfo != null &&
+            registryInfo.hasSecondName) ...[
+          _buildBinaryPairCard(
+              context, registryInfo, modelData, starInfo.secondStar),
+          const SizedBox(height: 20),
+        ],
+
         // Quick Stats Row
         if (modelData != null) ...[
           _buildQuickStatsRow(context, modelData),
@@ -1247,12 +1258,6 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         if (starInfo.isRegistered && registryInfo != null) ...[
           _buildRegistrationCardNew(context, registryInfo),
           const SizedBox(height: 20),
-          // Both stars of a binary pair with two names
-          if (registryInfo.hasSecondName) ...[
-            _buildBinaryPairCard(
-                context, registryInfo, modelData, starInfo.secondStar),
-            const SizedBox(height: 20),
-          ],
         ],
 
         // "Name this star" button (if not registered and not loading)
@@ -1679,21 +1684,42 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                   child: _isLoadingRegistry
                       ? const _SkeletonBox(
                           width: 140, height: 24, borderRadius: 6)
-                      : Text(
-                          // Use registered name if available, otherwise use scientific name
-                          _effectiveStarInfo.isRegistered &&
-                                  _effectiveStarInfo.registryInfo != null
-                              ? _effectiveStarInfo.registryInfo!.displayName
-                              : _cleanStarName(
-                                  widget.starInfo.modelData?.shortName ??
-                                      widget.starInfo.shortName),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              // Use registered name if available, otherwise use scientific name
+                              _effectiveStarInfo.isRegistered &&
+                                      _effectiveStarInfo.registryInfo != null
+                                  ? _effectiveStarInfo
+                                      .registryInfo!.displayName
+                                  : _cleanStarName(
+                                      widget.starInfo.modelData?.shortName ??
+                                          widget.starInfo.shortName),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.5,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            // A pair with two names says so under its title
+                            if (_effectiveStarInfo.isRegistered &&
+                                (_effectiveStarInfo
+                                        .registryInfo?.hasSecondName ??
+                                    false))
+                              Text(
+                                AppLocalizations.of(context)!.binaryPairTitle,
+                                style: const TextStyle(
+                                  color: _goldColor,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
                         ),
                 ),
                 const SizedBox(width: 12),
@@ -2118,7 +2144,23 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
+          Text(
+            l10n.binaryPairTwoNames,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          BinaryPairDiagram(
+            nameA: info.name,
+            nameB: info.nameB ?? '',
+            positionAngle: starB?.positionAngle,
+            magnitudeA: starA?.vMagnitude,
+            magnitudeB: starB?.vMagnitude,
+            color: _goldColor,
+          ),
           _buildPairStarRow(
             l10n.binaryPairStarA,
             info.name,

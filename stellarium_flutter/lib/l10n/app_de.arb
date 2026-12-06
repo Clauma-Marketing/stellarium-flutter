@@ -427,5 +427,6 @@
   "binaryPairTitle": "Doppelstern-Paar",
   "binaryPairStarA": "Stern A",
   "binaryPairStarB": "Stern B",
-  "binaryPairSeparation": "Abstand"
+  "binaryPairSeparation": "Abstand",
+  "binaryPairTwoNames": "Zwei Sterne, zwei Namen"
 }

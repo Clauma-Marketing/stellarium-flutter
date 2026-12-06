@@ -998,4 +998,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get binaryPairSeparation => 'Separación';
+
+  @override
+  String get binaryPairTwoNames => 'Dos estrellas, dos nombres';
 }

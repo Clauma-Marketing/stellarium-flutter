@@ -434,5 +434,6 @@
   "binaryPairTitle": "Para gwiazd podwójnych",
   "binaryPairStarA": "Gwiazda A",
   "binaryPairStarB": "Gwiazda B",
-  "binaryPairSeparation": "Odległość"
+  "binaryPairSeparation": "Odległość",
+  "binaryPairTwoNames": "Dwie gwiazdy, dwa imiona"
 }

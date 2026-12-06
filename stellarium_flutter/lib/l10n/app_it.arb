@@ -434,5 +434,6 @@
   "binaryPairTitle": "Coppia di stelle binarie",
   "binaryPairStarA": "Stella A",
   "binaryPairStarB": "Stella B",
-  "binaryPairSeparation": "Separazione"
+  "binaryPairSeparation": "Separazione",
+  "binaryPairTwoNames": "Due stelle, due nomi"
 }

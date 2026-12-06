@@ -434,5 +434,6 @@
   "binaryPairTitle": "İkili yıldız çifti",
   "binaryPairStarA": "Yıldız A",
   "binaryPairStarB": "Yıldız B",
-  "binaryPairSeparation": "Aralarındaki mesafe"
+  "binaryPairSeparation": "Aralarındaki mesafe",
+  "binaryPairTwoNames": "İki yıldız, iki isim"
 }

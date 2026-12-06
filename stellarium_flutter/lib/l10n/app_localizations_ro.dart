@@ -1000,4 +1000,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get binaryPairSeparation => 'Distanță';
+
+  @override
+  String get binaryPairTwoNames => 'Două stele, două nume';
 }

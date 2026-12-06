@@ -944,4 +944,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get binaryPairSeparation => '间距';
+
+  @override
+  String get binaryPairTwoNames => '两颗星，两个名字';
 }

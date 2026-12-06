@@ -428,5 +428,6 @@
   "binaryPairTitle": "双星",
   "binaryPairStarA": "A 星",
   "binaryPairStarB": "B 星",
-  "binaryPairSeparation": "间距"
+  "binaryPairSeparation": "间距",
+  "binaryPairTwoNames": "两颗星，两个名字"
 }

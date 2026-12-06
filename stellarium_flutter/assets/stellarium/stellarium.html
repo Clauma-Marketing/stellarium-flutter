@@ -1332,26 +1332,14 @@
         const pairs = window._pairLabels;
         if (!stel || !pairs) return;
         try {
-          const canvas = document.getElementById('stellarium-canvas');
-          const size = canvas
-              ? Math.min(canvas.clientWidth, canvas.clientHeight) : 0;
-          // The zoom level lives on the core; older engines had it on the observer
-          const fovRad = stel.core.fov || stel.observer.fov;
-          const fovDeg = fovRad * 180 / Math.PI;
-          const pxPerArcsec = size > 0 && fovDeg > 0 ? size / (fovDeg * 3600) : 0;
-          // Apart enough for two labels to sit side by side without touching
-          const SPLIT_PX = 48;
-          // Separate labels are switched off for now: a typical pair only
-          // comes apart at a field of view of a few hundredths of a degree,
-          // where the sky is too blurry to be worth showing. Until that is
-          // sorted out the pair keeps its combined "A & B" label at any zoom.
-          const PAIR_SPLIT_ENABLED = false;
-
+          // Each star of the pair carries its own name: star A above its
+          // dot (the engine's gold label), star B below the companion's
+          // position. Seen from afar the two dots merge and the names stack
+          // around them; zoomed in, each name follows its own star.
           let changed = !!force;
           Object.keys(pairs).forEach(function(id) {
             const pair = pairs[id];
-            const split = PAIR_SPLIT_ENABLED &&
-                pair.sep * pxPerArcsec >= SPLIT_PX;
+            const split = true;
             if (split !== pair.split) {
               pair.split = split;
               changed = true;
@@ -1376,8 +1364,9 @@
                   'stroke-opacity': 1,
                   fill: '#FFD600',
                   'fill-opacity': 0,
-                  'text-anchor': 'left',
-                  'text-offset': [12, 0]
+                  'text-anchor': 'top',
+                  'text-size': 16,
+                  'text-offset': [0, 10]
                 }
               });
             }

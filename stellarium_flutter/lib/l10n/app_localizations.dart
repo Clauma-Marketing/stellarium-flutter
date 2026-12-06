@@ -1923,6 +1923,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distance apart'**
   String get binaryPairSeparation;
+
+  /// No description provided for @binaryPairTwoNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Two stars, two names'**
+  String get binaryPairTwoNames;
 }
 
 class _AppLocalizationsDelegate
