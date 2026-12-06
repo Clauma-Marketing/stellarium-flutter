@@ -937,6 +937,31 @@
         return obj;
       },
 
+      // Registry answers handed over by the app, keyed by registration
+      // number. Kept for a minute: long enough for the pointing that follows
+      // a lookup, short enough that a later search asks the registry again.
+      primeRegistryResult: function(registrationNumber, json) {
+        try {
+          const data = typeof json === 'string' ? JSON.parse(json) : json;
+          if (!registrationNumber || !data) return;
+          window._registryResults = window._registryResults || {};
+          window._registryResults[String(registrationNumber).trim()] =
+              { data: data, at: Date.now() };
+        } catch (e) {
+          console.error('primeRegistryResult error:', e);
+        }
+      },
+
+      takeRegistryResult: function(query) {
+        const entry = (window._registryResults || {})[String(query).trim()];
+        if (!entry) return null;
+        if (Date.now() - entry.at > 60000) {
+          delete window._registryResults[String(query).trim()];
+          return null;
+        }
+        return entry.data;
+      },
+
       // Unified object finder - searches API first, then falls back to local engine
       // Returns { obj, skySource, displayName } or null
       findObject: async function(query) {
@@ -948,10 +973,15 @@
         // 1. Try the registry first
         for (const byNumber of this.registryLookups(query)) {
           try {
-            const apiUrl = this.getApiUrl(query, byNumber);
-            const response = await fetch(apiUrl);
-            if (!response.ok) continue;
-            const rawResponse = await response.json();
+            // The app hands over the registry answer it has just shown, so
+            // the sky points at that same star without asking a second time
+            let rawResponse = byNumber ? this.takeRegistryResult(query) : null;
+            if (!rawResponse) {
+              const apiUrl = this.getApiUrl(query, byNumber);
+              const response = await fetch(apiUrl);
+              if (!response.ok) continue;
+              rawResponse = await response.json();
+            }
             const skySource = this.parseApiResponse(rawResponse, byNumber);
             if (!skySource || !this.validateApiResult(query, skySource, byNumber)) continue;
             const obj = this.skySource2SweObj(skySource);
@@ -1248,6 +1278,7 @@
           stel.setSelectionCustomLabel(label);
           window.currentCustomLabel = label;
           console.log('Custom label set (native):', label);
+          this._updatePairLabels(true);
         } else {
           this.clearCustomLabel();
         }
@@ -1288,6 +1319,101 @@
         console.log('Persistent label removed:', identifier);
       },
 
+      // Binary pairs with two names. The registered star carries one combined
+      // persistent label ("Anna & Ben") while the two stars overlap on
+      // screen. Zoomed in far enough to tell them apart, the registered star
+      // shows the first name and the companion, which has no HIP number of
+      // its own, gets a point with the second name at its position.
+      setPairLabel: function(identifier, nameA, nameB, raDeg, decDeg, sepArcsec) {
+        if (!identifier || !nameB || !(sepArcsec > 0)) return;
+        window._pairLabels = window._pairLabels || {};
+        window._pairLabels[identifier] = {
+          a: nameA, b: nameB, combined: nameA + ' & ' + nameB,
+          ra: raDeg, de: decDeg, sep: sepArcsec, split: false
+        };
+        this._updatePairLabels(true);
+        if (!window._pairLabelTimer) {
+          window._pairLabelTimer = setInterval(function() {
+            window.stellariumAPI._updatePairLabels(false);
+          }, 300);
+        }
+      },
+
+      // Forget a binary pair. The star's persistent label is left to the
+      // caller (addPersistentLabel / removePersistentLabel).
+      removePairLabel: function(identifier) {
+        const pairs = window._pairLabels;
+        if (!pairs || !pairs[identifier]) return;
+        const pair = pairs[identifier];
+        delete pairs[identifier];
+        if (pair.split && window.stellarium) {
+          window.stellarium.addPersistentLabel(identifier, pair.combined);
+          if (window.currentCustomLabel === pair.combined) {
+            window.stellarium.setSelectionCustomLabel(pair.combined);
+          }
+        }
+        this._updatePairLabels(true);
+      },
+
+      // Switch each pair between the combined label and two separate labels,
+      // depending on how far apart the two stars are on screen.
+      _updatePairLabels: function(force) {
+        const stel = window.stellarium;
+        const pairs = window._pairLabels;
+        if (!stel || !pairs) return;
+        try {
+          // Each star of the pair carries its own name: star A above its
+          // dot (the engine's gold label), star B below the companion's
+          // position. Seen from afar the two dots merge and the names stack
+          // around them; zoomed in, each name follows its own star.
+          let changed = !!force;
+          Object.keys(pairs).forEach(function(id) {
+            const pair = pairs[id];
+            const split = true;
+            if (split !== pair.split) {
+              pair.split = split;
+              changed = true;
+            }
+          });
+          if (!changed) return;
+
+          const features = [];
+          Object.keys(pairs).forEach(function(id) {
+            const pair = pairs[id];
+            stel.addPersistentLabel(id, pair.split ? pair.a : pair.combined);
+            if (window.currentCustomLabel === pair.combined) {
+              stel.setSelectionCustomLabel(pair.split ? pair.a : pair.combined);
+            }
+            if (pair.split) {
+              features.push({
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [pair.ra, pair.de] },
+                properties: {
+                  title: pair.b,
+                  stroke: '#FFD600',
+                  'stroke-opacity': 1,
+                  fill: '#FFD600',
+                  'fill-opacity': 0,
+                  'text-anchor': 'top',
+                  'text-size': 16,
+                  'text-offset': [0, 10]
+                }
+              });
+            }
+          });
+
+          if (!window._pairGeojson) {
+            if (!features.length) return;
+            window._pairLayer = stel.createLayer({ id: 'pairLabels', z: 40, visible: true });
+            window._pairGeojson = stel.createObj('geojson', {});
+            window._pairLayer.add(window._pairGeojson);
+          }
+          window._pairGeojson.data = { type: 'FeatureCollection', features: features };
+        } catch (e) {
+          console.error('_updatePairLabels error:', e);
+        }
+      },
+
       // Clear all persistent labels
       clearPersistentLabels: function() {
         if (!window.stellarium) {
@@ -1295,6 +1421,8 @@
           return;
         }
         window.stellarium.clearPersistentLabels();
+        window._pairLabels = {};
+        this._updatePairLabels(true);
         console.log('All persistent labels cleared');
       },
 

@@ -424,5 +424,11 @@
   "starRemovedFromRegistryMessage": "« {name} » ne figure plus dans le registre des étoiles, son nom enregistré n'est donc plus affiché dans le ciel.",
   "starRemovedFromRegistryHint": "Vous pouvez garder l'étoile dans Mes étoiles ou la faire glisser pour la supprimer.",
   "starRemovedFromRegistryBadge": "Retirée du registre",
-  "starRemovalReason": "Motif : {reason}"
+  "starRemovalReason": "Motif : {reason}",
+
+  "binaryPairTitle": "Paire d'étoiles binaires",
+  "binaryPairStarA": "Étoile A",
+  "binaryPairStarB": "Étoile B",
+  "binaryPairSeparation": "Séparation",
+  "binaryPairTwoNames": "Deux étoiles, deux noms"
 }

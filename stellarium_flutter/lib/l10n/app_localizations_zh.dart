@@ -932,4 +932,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String starRemovalReason(String reason) {
     return '原因：$reason';
   }
+
+  @override
+  String get binaryPairTitle => '双星';
+
+  @override
+  String get binaryPairStarA => 'A 星';
+
+  @override
+  String get binaryPairStarB => 'B 星';
+
+  @override
+  String get binaryPairSeparation => '间距';
+
+  @override
+  String get binaryPairTwoNames => '两颗星，两个名字';
 }

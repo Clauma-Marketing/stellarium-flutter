@@ -429,5 +429,11 @@
   "starRemovedFromRegistryMessage": "\"{name}\" non è più presente nel registro delle stelle, quindi il suo nome registrato non viene più mostrato nel cielo.",
   "starRemovedFromRegistryHint": "Puoi tenere la stella in Le mie stelle oppure scorrerla per eliminarla.",
   "starRemovedFromRegistryBadge": "Rimossa dal registro",
-  "starRemovalReason": "Motivo: {reason}"
+  "starRemovalReason": "Motivo: {reason}",
+
+  "binaryPairTitle": "Coppia di stelle binarie",
+  "binaryPairStarA": "Stella A",
+  "binaryPairStarB": "Stella B",
+  "binaryPairSeparation": "Separazione",
+  "binaryPairTwoNames": "Due stelle, due nomi"
 }

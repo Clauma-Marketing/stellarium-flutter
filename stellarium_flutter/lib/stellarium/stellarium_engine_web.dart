@@ -67,6 +67,16 @@ external void _addPersistentLabel(String identifier, String label);
 @JS('window.stellariumAPI.removePersistentLabel')
 external void _removePersistentLabel(String identifier);
 
+@JS('window.stellariumAPI.setPairLabel')
+external void _setPairLabel(String identifier, String nameA, String nameB,
+    double raDeg, double decDeg, double separationArcsec);
+
+@JS('window.stellariumAPI.primeRegistryResult')
+external void _primeRegistryResult(String registrationNumber, String json);
+
+@JS('window.stellariumAPI.removePairLabel')
+external void _removePairLabel(String identifier);
+
 @JS('window.stellariumAPI.clearPersistentLabels')
 external void _clearPersistentLabels();
 
@@ -619,6 +629,33 @@ class StellariumEngineWeb implements StellariumEngine {
   }
 
   /// Clear all persistent labels
+  /// Register the two names of a binary pair (see StellariumWebView)
+  void setPairLabel(String identifier, String nameA, String nameB,
+      double raDeg, double decDeg, double separationArcsec) {
+    try {
+      _setPairLabel(identifier, nameA, nameB, raDeg, decDeg, separationArcsec);
+    } catch (e) {
+      debugPrint('setPairLabel error: $e');
+    }
+  }
+
+  /// Hand over a registry answer the app already has (see StellariumWebView)
+  void primeRegistryResult(String registrationNumber, String json) {
+    try {
+      _primeRegistryResult(registrationNumber, json);
+    } catch (e) {
+      debugPrint('primeRegistryResult error: $e');
+    }
+  }
+
+  void removePairLabel(String identifier) {
+    try {
+      _removePairLabel(identifier);
+    } catch (e) {
+      debugPrint('removePairLabel error: $e');
+    }
+  }
+
   void clearPersistentLabels() {
     try {
       _clearPersistentLabels();

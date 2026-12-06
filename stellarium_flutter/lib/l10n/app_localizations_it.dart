@@ -988,4 +988,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String starRemovalReason(String reason) {
     return 'Motivo: $reason';
   }
+
+  @override
+  String get binaryPairTitle => 'Coppia di stelle binarie';
+
+  @override
+  String get binaryPairStarA => 'Stella A';
+
+  @override
+  String get binaryPairStarB => 'Stella B';
+
+  @override
+  String get binaryPairSeparation => 'Separazione';
+
+  @override
+  String get binaryPairTwoNames => 'Due stelle, due nomi';
 }

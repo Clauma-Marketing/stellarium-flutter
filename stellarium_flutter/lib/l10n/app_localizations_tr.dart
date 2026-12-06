@@ -975,4 +975,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String starRemovalReason(String reason) {
     return 'Neden: $reason';
   }
+
+  @override
+  String get binaryPairTitle => 'İkili yıldız çifti';
+
+  @override
+  String get binaryPairStarA => 'Yıldız A';
+
+  @override
+  String get binaryPairStarB => 'Yıldız B';
+
+  @override
+  String get binaryPairSeparation => 'Aralarındaki mesafe';
+
+  @override
+  String get binaryPairTwoNames => 'İki yıldız, iki isim';
 }

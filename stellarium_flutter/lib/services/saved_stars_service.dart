@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/binary_pair.dart';
+
 /// A saved star entry
 class SavedStar {
   final String id; // Unique identifier (e.g., "HIP14778" or registration number)
@@ -17,6 +19,14 @@ class SavedStar {
   final bool removedFromRegistry; // Registry no longer lists this registration number
   final String? removalReason; // Registry's message when it was removed (e.g. "refund")
 
+  /// Binary pairs with two names: the second name (star B). [displayName]
+  /// then holds both, e.g. "Anna & Ben". Null for every other star, including
+  /// all stars saved before two names existed.
+  final String? secondName;
+  final double? secondRa; // Companion's right ascension in degrees
+  final double? secondDec; // Companion's declination in degrees
+  final double? secondSeparation; // Distance between the two in arcseconds
+
   SavedStar({
     required this.id,
     required this.displayName,
@@ -29,6 +39,10 @@ class SavedStar {
     this.notificationsEnabled = true, // Default: notifications enabled
     this.removedFromRegistry = false,
     this.removalReason,
+    this.secondName,
+    this.secondRa,
+    this.secondDec,
+    this.secondSeparation,
   }) : savedAt = savedAt ?? DateTime.now();
 
   /// Create a search query to find this star
@@ -57,6 +71,10 @@ class SavedStar {
       'notificationsEnabled': notificationsEnabled,
       'removedFromRegistry': removedFromRegistry,
       'removalReason': removalReason,
+      if (secondName != null) 'secondName': secondName,
+      if (secondRa != null) 'secondRa': secondRa,
+      if (secondDec != null) 'secondDec': secondDec,
+      if (secondSeparation != null) 'secondSeparation': secondSeparation,
     };
   }
 
@@ -75,6 +93,10 @@ class SavedStar {
       notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
       removedFromRegistry: json['removedFromRegistry'] as bool? ?? false,
       removalReason: json['removalReason'] as String?,
+      secondName: cleanSecondName(json['secondName']),
+      secondRa: (json['secondRa'] as num?)?.toDouble(),
+      secondDec: (json['secondDec'] as num?)?.toDouble(),
+      secondSeparation: (json['secondSeparation'] as num?)?.toDouble(),
     );
   }
 
@@ -106,6 +128,52 @@ class SavedStar {
       removedFromRegistry: removed,
       // A reinstated star drops its stale removal reason
       removalReason: removed ? (removalReason ?? this.removalReason) : null,
+      secondName: secondName,
+      secondRa: secondRa,
+      secondDec: secondDec,
+      secondSeparation: secondSeparation,
+    );
+  }
+
+  /// Whether the companion of a binary pair can be marked on its own in the
+  /// sky: it needs a second name, a position and a known separation.
+  bool get hasSecondStarPosition =>
+      secondName != null &&
+      secondRa != null &&
+      secondDec != null &&
+      secondSeparation != null;
+
+  /// Whether [other] carries the same second-star data
+  bool hasSameSecondStar(SavedStar other) =>
+      secondName == other.secondName &&
+      secondRa == other.secondRa &&
+      secondDec == other.secondDec &&
+      secondSeparation == other.secondSeparation;
+
+  /// Copy with the second-star data replaced outright (unlike [copyWith],
+  /// null clears it), for when the registry's data changes.
+  SavedStar withSecondStar({
+    String? secondName,
+    double? secondRa,
+    double? secondDec,
+    double? secondSeparation,
+  }) {
+    return SavedStar(
+      id: id,
+      displayName: displayName,
+      scientificName: scientificName,
+      registrationNumber: registrationNumber,
+      ra: ra,
+      dec: dec,
+      magnitude: magnitude,
+      savedAt: savedAt,
+      notificationsEnabled: notificationsEnabled,
+      removedFromRegistry: removedFromRegistry,
+      removalReason: removalReason,
+      secondName: secondName,
+      secondRa: secondRa,
+      secondDec: secondDec,
+      secondSeparation: secondSeparation,
     );
   }
 }
@@ -231,14 +299,22 @@ class SavedStarsService extends ChangeNotifier {
       if (regNumber == null || regNumber.isEmpty) return;
       if (existing.displayName == star.displayName &&
           existing.registrationNumber == regNumber &&
-          !existing.removedFromRegistry) {
+          !existing.removedFromRegistry &&
+          existing.hasSameSecondStar(star)) {
         return;
       }
-      await updateStar(existing.copyWith(
-        displayName: star.displayName,
-        registrationNumber: regNumber,
-        removedFromRegistry: false,
-      ));
+      await updateStar(existing
+          .copyWith(
+            displayName: star.displayName,
+            registrationNumber: regNumber,
+            removedFromRegistry: false,
+          )
+          .withSecondStar(
+            secondName: star.secondName,
+            secondRa: star.secondRa,
+            secondDec: star.secondDec,
+            secondSeparation: star.secondSeparation,
+          ));
       return;
     }
 

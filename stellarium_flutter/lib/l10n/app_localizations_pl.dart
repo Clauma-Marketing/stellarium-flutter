@@ -979,4 +979,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String starRemovalReason(String reason) {
     return 'Powód: $reason';
   }
+
+  @override
+  String get binaryPairTitle => 'Para gwiazd podwójnych';
+
+  @override
+  String get binaryPairStarA => 'Gwiazda A';
+
+  @override
+  String get binaryPairStarB => 'Gwiazda B';
+
+  @override
+  String get binaryPairSeparation => 'Odległość';
+
+  @override
+  String get binaryPairTwoNames => 'Dwie gwiazdy, dwa imiona';
 }

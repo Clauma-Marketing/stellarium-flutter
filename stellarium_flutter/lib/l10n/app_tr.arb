@@ -429,5 +429,11 @@
   "starRemovedFromRegistryMessage": "\"{name}\" artık yıldız kaydında yer almıyor, bu nedenle kayıtlı adı gökyüzünde gösterilmiyor.",
   "starRemovedFromRegistryHint": "Yıldızı Yıldızlarım listesinde tutabilir veya silmek için kaydırabilirsiniz.",
   "starRemovedFromRegistryBadge": "Kayıttan kaldırıldı",
-  "starRemovalReason": "Neden: {reason}"
+  "starRemovalReason": "Neden: {reason}",
+
+  "binaryPairTitle": "İkili yıldız çifti",
+  "binaryPairStarA": "Yıldız A",
+  "binaryPairStarB": "Yıldız B",
+  "binaryPairSeparation": "Aralarındaki mesafe",
+  "binaryPairTwoNames": "İki yıldız, iki isim"
 }

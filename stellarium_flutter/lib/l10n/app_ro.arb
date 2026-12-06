@@ -429,5 +429,11 @@
   "starRemovedFromRegistryMessage": "„{name}” nu mai figurează în registrul stelelor, așa că numele înregistrat nu mai este afișat pe cer.",
   "starRemovedFromRegistryHint": "Poți păstra steaua în Stelele mele sau o poți glisa pentru a o șterge.",
   "starRemovedFromRegistryBadge": "Eliminată din registru",
-  "starRemovalReason": "Motiv: {reason}"
+  "starRemovalReason": "Motiv: {reason}",
+
+  "binaryPairTitle": "Pereche de stele binare",
+  "binaryPairStarA": "Steaua A",
+  "binaryPairStarB": "Steaua B",
+  "binaryPairSeparation": "Distanță",
+  "binaryPairTwoNames": "Două stele, două nume"
 }

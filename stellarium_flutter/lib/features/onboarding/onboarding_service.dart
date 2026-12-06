@@ -111,7 +111,7 @@ class OnboardingService {
   static Future<void> saveFoundStar(StarInfo starInfo) async {
     final prefs = await SharedPreferences.getInstance();
     final regNumber = starInfo.registryInfo?.registrationNumber;
-    final name = starInfo.registryInfo?.name ?? starInfo.shortName;
+    final name = starInfo.registryInfo?.displayName ?? starInfo.shortName;
     final identifier = starInfo.modelData?.searchIdentifier;
 
     if (regNumber != null) {
