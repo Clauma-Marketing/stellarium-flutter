@@ -23,6 +23,7 @@ import '../services/shop_link_service.dart';
 import '../services/sky_time_tracking_service.dart';
 import '../services/star_link_service.dart';
 import '../stellarium/stellarium.dart';
+import '../utils/binary_pair.dart';
 import '../utils/sun_times.dart';
 import '../widgets/bottom_bar.dart';
 import '../widgets/desktop_dock.dart';
@@ -1487,25 +1488,38 @@ class _HomeScreenState extends State<HomeScreen>
   void _setPersistentLabel(SavedStar star) {
     final labelId = _persistentLabelIdFor(star);
     if (labelId == null || star.displayName == star.scientificName) return;
-    _skyViewKey.currentState?.webView?.addPersistentLabel(labelId, star.displayName);
-    if (kIsWeb) {
-      final engine = _skyViewKey.currentState?.engine;
-      if (engine != null) {
-        (engine as dynamic).addPersistentLabel(labelId, star.displayName);
-      }
+    _addStarLabel(labelId, star);
+  }
+
+  /// Label a saved star in the sky under [labelId]. A binary pair with two
+  /// names gets one combined label ("Anna & Ben"); once the view is zoomed in
+  /// far enough for the two stars to separate, the engine labels each star
+  /// with its own name instead.
+  void _addStarLabel(String labelId, SavedStar star) {
+    final webView = _skyViewKey.currentState?.webView;
+    final webEngine = _webEngine;
+    webView?.addPersistentLabel(labelId, star.displayName);
+    webEngine?.addPersistentLabel(labelId, star.displayName);
+
+    if (star.hasSecondStarPosition) {
+      final nameA = firstPairName(star.displayName, star.secondName!);
+      webView?.setPairLabel(labelId, nameA, star.secondName!,
+          star.secondRa!, star.secondDec!, star.secondSeparation!);
+      webEngine?.setPairLabel(labelId, nameA, star.secondName!,
+          star.secondRa!, star.secondDec!, star.secondSeparation!);
+    } else {
+      webView?.removePairLabel(labelId);
+      webEngine?.removePairLabel(labelId);
     }
   }
 
   void _removePersistentLabel(SavedStar star) {
     final labelId = _persistentLabelIdFor(star);
     if (labelId == null) return;
+    _skyViewKey.currentState?.webView?.removePairLabel(labelId);
     _skyViewKey.currentState?.webView?.removePersistentLabel(labelId);
-    if (kIsWeb) {
-      final engine = _skyViewKey.currentState?.engine;
-      if (engine != null) {
-        (engine as dynamic).removePersistentLabel(labelId);
-      }
-    }
+    _webEngine?.removePairLabel(labelId);
+    _webEngine?.removePersistentLabel(labelId);
   }
 
   /// Warn that saved stars are no longer in the registry
@@ -1948,7 +1962,8 @@ class _HomeScreenState extends State<HomeScreen>
 
           // Show registered name as custom label if available and auto-save
           if (starInfo.isRegistered && starInfo.registryInfo != null && modelData != null) {
-            final registeredName = starInfo.registryInfo!.name;
+            // "Anna & Ben" for a binary pair with two names
+            final registeredName = starInfo.registryInfo!.displayName;
             // Set temporary selection label (will be cleared when panel closes)
             _setCustomLabel(registeredName);
 
@@ -1961,6 +1976,10 @@ class _HomeScreenState extends State<HomeScreen>
               ra: modelData.rightAscension,
               dec: modelData.declination,
               magnitude: modelData.vMagnitude,
+              secondName: starInfo.registryInfo!.nameB,
+              secondRa: starInfo.secondStar?.rightAscension,
+              secondDec: starInfo.secondStar?.declination,
+              secondSeparation: starInfo.secondStar?.separation,
             );
             SavedStarsService.instance.saveStar(savedStar);
 
@@ -1968,17 +1987,7 @@ class _HomeScreenState extends State<HomeScreen>
             // Use HIP identifier if available, as engine looks up by HIP
             final labelId = starInfo.hipIdentifier ?? modelData.identifier;
             debugPrint('Adding persistent label with ID: $labelId for $registeredName');
-            _skyViewKey.currentState?.webView?.addPersistentLabel(
-              labelId,
-              registeredName,
-            );
-            // Web support
-            if (kIsWeb) {
-              final engine = _skyViewKey.currentState?.engine;
-              if (engine != null) {
-                (engine as dynamic).addPersistentLabel(labelId, registeredName);
-              }
-            }
+            _addStarLabel(labelId, savedStar);
           }
         }
 
@@ -2159,7 +2168,8 @@ class _HomeScreenState extends State<HomeScreen>
   void _handleRegisteredStar(StarInfo registryInfo) {
     if (registryInfo.registryInfo == null) return;
 
-    final registeredName = registryInfo.registryInfo!.name;
+    // "Anna & Ben" for a binary pair with two names
+    final registeredName = registryInfo.registryInfo!.displayName;
     _setCustomLabel(registeredName);
 
     final modelData = registryInfo.modelData;
@@ -2172,22 +2182,16 @@ class _HomeScreenState extends State<HomeScreen>
         ra: modelData.rightAscension,
         dec: modelData.declination,
         magnitude: modelData.vMagnitude,
+        secondName: registryInfo.registryInfo!.nameB,
+        secondRa: registryInfo.secondStar?.rightAscension,
+        secondDec: registryInfo.secondStar?.declination,
+        secondSeparation: registryInfo.secondStar?.separation,
       );
       SavedStarsService.instance.saveStar(savedStar);
       // Use HIP identifier if available, as engine looks up by HIP
       final labelId = registryInfo.hipIdentifier ?? modelData.identifier;
       debugPrint('_handleRegisteredStar: Adding persistent label with ID: $labelId for $registeredName');
-      _skyViewKey.currentState?.webView?.addPersistentLabel(
-        labelId,
-        registeredName,
-      );
-      // Web support
-      if (kIsWeb) {
-        final engine = _skyViewKey.currentState?.engine;
-        if (engine != null) {
-          (engine as dynamic).addPersistentLabel(labelId, registeredName);
-        }
-      }
+      _addStarLabel(labelId, savedStar);
     }
   }
 

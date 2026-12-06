@@ -443,5 +443,10 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "binaryPairTitle": "Binary star pair",
+  "binaryPairStarA": "Star A",
+  "binaryPairStarB": "Star B",
+  "binaryPairSeparation": "Distance apart"
 }

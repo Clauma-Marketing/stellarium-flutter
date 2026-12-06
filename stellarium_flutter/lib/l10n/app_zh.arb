@@ -423,5 +423,10 @@
   "starRemovedFromRegistryMessage": "“{name}”已不在星星登记册中，因此其登记名称不再显示在星空中。",
   "starRemovedFromRegistryHint": "您可以将这颗星保留在“我的星星”中，或滑动将其删除。",
   "starRemovedFromRegistryBadge": "已从登记册中移除",
-  "starRemovalReason": "原因：{reason}"
+  "starRemovalReason": "原因：{reason}",
+
+  "binaryPairTitle": "双星",
+  "binaryPairStarA": "A 星",
+  "binaryPairStarB": "B 星",
+  "binaryPairSeparation": "间距"
 }

@@ -422,5 +422,10 @@
   "starRemovedFromRegistryMessage": "„{name}“ ist nicht mehr im Sternregister eingetragen, daher wird der registrierte Name nicht mehr am Himmel angezeigt.",
   "starRemovedFromRegistryHint": "Du kannst den Stern in „Meine Sterne“ behalten oder ihn zum Löschen zur Seite wischen.",
   "starRemovedFromRegistryBadge": "Aus dem Register entfernt",
-  "starRemovalReason": "Grund: {reason}"
+  "starRemovalReason": "Grund: {reason}",
+
+  "binaryPairTitle": "Doppelstern-Paar",
+  "binaryPairStarA": "Stern A",
+  "binaryPairStarB": "Stern B",
+  "binaryPairSeparation": "Abstand"
 }

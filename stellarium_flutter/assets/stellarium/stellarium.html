@@ -1248,6 +1248,7 @@
           stel.setSelectionCustomLabel(label);
           window.currentCustomLabel = label;
           console.log('Custom label set (native):', label);
+          this._updatePairLabels(true);
         } else {
           this.clearCustomLabel();
         }
@@ -1288,6 +1289,104 @@
         console.log('Persistent label removed:', identifier);
       },
 
+      // Binary pairs with two names. The registered star carries one combined
+      // persistent label ("Anna & Ben") while the two stars overlap on
+      // screen. Zoomed in far enough to tell them apart, the registered star
+      // shows the first name and the companion, which has no HIP number of
+      // its own, gets a point with the second name at its position.
+      setPairLabel: function(identifier, nameA, nameB, raDeg, decDeg, sepArcsec) {
+        if (!identifier || !nameB || !(sepArcsec > 0)) return;
+        window._pairLabels = window._pairLabels || {};
+        window._pairLabels[identifier] = {
+          a: nameA, b: nameB, combined: nameA + ' & ' + nameB,
+          ra: raDeg, de: decDeg, sep: sepArcsec, split: false
+        };
+        this._updatePairLabels(true);
+        if (!window._pairLabelTimer) {
+          window._pairLabelTimer = setInterval(function() {
+            window.stellariumAPI._updatePairLabels(false);
+          }, 300);
+        }
+      },
+
+      // Forget a binary pair. The star's persistent label is left to the
+      // caller (addPersistentLabel / removePersistentLabel).
+      removePairLabel: function(identifier) {
+        const pairs = window._pairLabels;
+        if (!pairs || !pairs[identifier]) return;
+        const pair = pairs[identifier];
+        delete pairs[identifier];
+        if (pair.split && window.stellarium) {
+          window.stellarium.addPersistentLabel(identifier, pair.combined);
+          if (window.currentCustomLabel === pair.combined) {
+            window.stellarium.setSelectionCustomLabel(pair.combined);
+          }
+        }
+        this._updatePairLabels(true);
+      },
+
+      // Switch each pair between the combined label and two separate labels,
+      // depending on how far apart the two stars are on screen.
+      _updatePairLabels: function(force) {
+        const stel = window.stellarium;
+        const pairs = window._pairLabels;
+        if (!stel || !pairs) return;
+        try {
+          const canvas = document.getElementById('stellarium-canvas');
+          const size = canvas
+              ? Math.min(canvas.clientWidth, canvas.clientHeight) : 0;
+          const fovDeg = stel.observer.fov * stel.R2D;
+          const pxPerArcsec = size > 0 && fovDeg > 0 ? size / (fovDeg * 3600) : 0;
+          // Apart enough for two labels to sit side by side without touching
+          const SPLIT_PX = 48;
+
+          let changed = !!force;
+          Object.keys(pairs).forEach(function(id) {
+            const pair = pairs[id];
+            const split = pair.sep * pxPerArcsec >= SPLIT_PX;
+            if (split !== pair.split) {
+              pair.split = split;
+              changed = true;
+            }
+          });
+          if (!changed) return;
+
+          const features = [];
+          Object.keys(pairs).forEach(function(id) {
+            const pair = pairs[id];
+            stel.addPersistentLabel(id, pair.split ? pair.a : pair.combined);
+            if (window.currentCustomLabel === pair.combined) {
+              stel.setSelectionCustomLabel(pair.split ? pair.a : pair.combined);
+            }
+            if (pair.split) {
+              features.push({
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [pair.ra, pair.de] },
+                properties: {
+                  title: pair.b,
+                  stroke: '#FFD600',
+                  'stroke-opacity': 1,
+                  fill: '#FFD600',
+                  'fill-opacity': 0,
+                  'text-anchor': 'left',
+                  'text-offset': [12, 0]
+                }
+              });
+            }
+          });
+
+          if (!window._pairGeojson) {
+            if (!features.length) return;
+            window._pairLayer = stel.createLayer({ id: 'pairLabels', z: 40, visible: true });
+            window._pairGeojson = stel.createObj('geojson', {});
+            window._pairLayer.add(window._pairGeojson);
+          }
+          window._pairGeojson.data = { type: 'FeatureCollection', features: features };
+        } catch (e) {
+          console.error('_updatePairLabels error:', e);
+        }
+      },
+
       // Clear all persistent labels
       clearPersistentLabels: function() {
         if (!window.stellarium) {
@@ -1295,6 +1394,8 @@
           return;
         }
         window.stellarium.clearPersistentLabels();
+        window._pairLabels = {};
+        this._updatePairLabels(true);
         console.log('All persistent labels cleared');
       },
 

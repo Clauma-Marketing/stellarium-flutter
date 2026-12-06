@@ -10,17 +10,24 @@ import '../services/analytics_service.dart';
 import '../services/firestore_sync_service.dart';
 import '../services/notification_preferences.dart';
 import '../services/saved_stars_service.dart';
+import '../utils/binary_pair.dart';
 import '../utils/star_visibility.dart';
 
 /// Star registration info from the celestial registry API
 class StarRegistryInfo {
+  /// The registered name. For a binary pair with two names this is star A.
   final String name;
+
+  /// The second name of a binary pair (star B), null for every other
+  /// registration.
+  final String? nameB;
   final String registrationDate;
   final String registrationNumber;
   final String register;
 
   StarRegistryInfo({
     required this.name,
+    this.nameB,
     required this.registrationDate,
     required this.registrationNumber,
     required this.register,
@@ -29,11 +36,19 @@ class StarRegistryInfo {
   factory StarRegistryInfo.fromJson(Map<String, dynamic> json) {
     return StarRegistryInfo(
       name: json['name'] as String? ?? 'Unknown',
+      nameB: cleanSecondName(json['name_b']),
       registrationDate: json['registration_date'] as String? ?? 'Unknown',
       registrationNumber: json['registration_number'] as String? ?? '',
       register: json['register'] as String? ?? '',
     );
   }
+
+  /// Whether this registration names both stars of a binary pair
+  bool get hasSecondName => nameB != null;
+
+  /// The name to show for the registration: "Anna & Ben" for a pair with
+  /// two names, otherwise the registered name.
+  String get displayName => joinPairNames(name, nameB);
 }
 
 /// What kind of object the info sheet is describing
@@ -163,6 +178,10 @@ class StarInfo {
   final List<String> names; // All names/identifiers from API
   final SkyObjectKind kind;
 
+  /// The companion star of a binary registration with two names. Null unless
+  /// the registry sent both a second name and the companion's position.
+  final SecondStar? secondStar;
+
   StarInfo({
     required this.found,
     required this.model,
@@ -173,6 +192,7 @@ class StarInfo {
     this.removalReason,
     this.names = const [],
     this.kind = SkyObjectKind.star,
+    this.secondStar,
   });
 
   /// Whether this object is a star. Planets, deep sky objects, satellites and
@@ -250,6 +270,7 @@ class StarInfo {
         'StarInfo.fromApiResponse: identifier=$identifier, shortName=$shortName, hasRegistry=$hasRegistry, names=$names');
 
     final model = json['model'] as String? ?? 'star';
+    final registry = hasRegistry ? StarRegistryInfo.fromJson(info) : null;
 
     return StarInfo(
       found: wasFound,
@@ -265,8 +286,12 @@ class StarInfo {
               objectType: objectType,
             )
           : null,
-      registryInfo: hasRegistry ? StarRegistryInfo.fromJson(info) : null,
+      registryInfo: registry,
       isRegistered: hasRegistry,
+      // The companion only counts when the registration has a second name
+      secondStar: registry != null && registry.hasSecondName
+          ? SecondStar.tryParse(json['second_star'])
+          : null,
     );
   }
 
@@ -837,7 +862,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         id: starId,
         displayName: _cleanStarName(
             widget.starInfo.isRegistered && registryInfo != null
-                ? registryInfo.name
+                ? registryInfo.displayName
                 : (modelData?.shortName ?? widget.starInfo.shortName)),
         scientificName: modelData?.identifier,
         registrationNumber: registryInfo?.registrationNumber,
@@ -845,6 +870,10 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         dec: modelData?.declination,
         magnitude: modelData?.vMagnitude,
         notificationsEnabled: true,
+        secondName: registryInfo?.nameB,
+        secondRa: widget.starInfo.secondStar?.rightAscension,
+        secondDec: widget.starInfo.secondStar?.declination,
+        secondSeparation: widget.starInfo.secondStar?.separation,
       );
 
       await SavedStarsService.instance.saveStar(star);
@@ -1059,13 +1088,17 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
     final star = SavedStar(
       id: _getStarId(),
       displayName: starInfo.isRegistered && registryInfo != null
-          ? registryInfo.name
+          ? registryInfo.displayName
           : (modelData?.shortName ?? starInfo.shortName),
       scientificName: modelData?.identifier,
       registrationNumber: registryInfo?.registrationNumber,
       ra: modelData?.rightAscension,
       dec: modelData?.declination,
       magnitude: modelData?.vMagnitude,
+      secondName: registryInfo?.nameB,
+      secondRa: starInfo.secondStar?.rightAscension,
+      secondDec: starInfo.secondStar?.declination,
+      secondSeparation: starInfo.secondStar?.separation,
     );
 
     final service = SavedStarsService.instance;
@@ -1214,6 +1247,12 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         if (starInfo.isRegistered && registryInfo != null) ...[
           _buildRegistrationCardNew(context, registryInfo),
           const SizedBox(height: 20),
+          // Both stars of a binary pair with two names
+          if (registryInfo.hasSecondName) ...[
+            _buildBinaryPairCard(
+                context, registryInfo, modelData, starInfo.secondStar),
+            const SizedBox(height: 20),
+          ],
         ],
 
         // "Name this star" button (if not registered and not loading)
@@ -1272,7 +1311,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
   String get _displayName {
     final info = _effectiveStarInfo;
     if (info.isRegistered && info.registryInfo != null) {
-      return info.registryInfo!.name;
+      return info.registryInfo!.displayName;
     }
     return _cleanStarName(
         widget.starInfo.modelData?.shortName ?? widget.starInfo.shortName);
@@ -1480,7 +1519,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
 
     final fields = <Widget>[
       if (starInfo.isRegistered && registryInfo != null) ...[
-        _buildCompactField(l10n.registeredTo, registryInfo.name),
+        _buildCompactField(l10n.registeredTo, registryInfo.displayName),
         _buildCompactField(
             l10n.registrationDate, registryInfo.registrationDate),
         _buildCompactField(
@@ -1644,7 +1683,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                           // Use registered name if available, otherwise use scientific name
                           _effectiveStarInfo.isRegistered &&
                                   _effectiveStarInfo.registryInfo != null
-                              ? _effectiveStarInfo.registryInfo!.name
+                              ? _effectiveStarInfo.registryInfo!.displayName
                               : _cleanStarName(
                                   widget.starInfo.modelData?.shortName ??
                                       widget.starInfo.shortName),
@@ -2021,7 +2060,8 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
           const SizedBox(height: 16),
 
           // Info rows
-          _buildInfoRowNew(Icons.person_outline, l10n.registeredTo, info.name),
+          _buildInfoRowNew(
+              Icons.person_outline, l10n.registeredTo, info.displayName),
           const SizedBox(height: 12),
           _buildInfoRowNew(Icons.calendar_today_outlined, l10n.registrationDate,
               info.registrationDate),
@@ -2036,6 +2076,152 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
           ],
         ],
       ),
+    );
+  }
+
+  /// Both stars of a binary pair with two names: each star's name, position
+  /// and brightness, and how far apart they are. The companion's data is
+  /// only shown when the registry knows it.
+  Widget _buildBinaryPairCard(BuildContext context, StarRegistryInfo info,
+      StarModelData? starA, SecondStar? starB) {
+    final l10n = AppLocalizations.of(context)!;
+    final separation = starB?.separation;
+
+    String? coords(String ra, String dec) =>
+        ra.isNotEmpty && dec.isNotEmpty ? '$ra  ·  $dec' : null;
+    String? mag(double? v) =>
+        v != null ? '${l10n.magnitude} ${v.toStringAsFixed(1)}' : null;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _goldColor.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, size: 12, color: _goldColor),
+              const SizedBox(width: 8),
+              Text(
+                l10n.binaryPairTitle.toUpperCase(),
+                style: const TextStyle(
+                  color: _goldColor,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildPairStarRow(
+            l10n.binaryPairStarA,
+            info.name,
+            coords(starA?.j2000Ra ?? '', starA?.j2000Dec ?? ''),
+            mag(starA?.vMagnitude),
+          ),
+          const SizedBox(height: 12),
+          _buildPairStarRow(
+            l10n.binaryPairStarB,
+            info.nameB ?? '',
+            coords(starB?.j2000Ra ?? '', starB?.j2000Dec ?? ''),
+            mag(starB?.vMagnitude),
+          ),
+          if (separation != null) ...[
+            const SizedBox(height: 14),
+            Container(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+            const SizedBox(height: 12),
+            Text(
+              l10n.binaryPairSeparation.toUpperCase(),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.4),
+                fontSize: 9,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${info.name} – ${info.nameB}: ${formatSeparation(separation)}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPairStarRow(
+      String label, String name, String? coordinates, String? magnitude) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: _slateBackground.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(Icons.star_rounded, size: 16, color: _goldColor),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label.toUpperCase(),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (coordinates != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  coordinates,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ],
+              if (magnitude != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  magnitude,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -2597,7 +2783,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
                 // Pass the effective name (registry name if available)
                 final effectiveName = _effectiveStarInfo.isRegistered &&
                         _effectiveStarInfo.registryInfo != null
-                    ? _effectiveStarInfo.registryInfo!.name
+                    ? _effectiveStarInfo.registryInfo!.displayName
                     : _cleanStarName(widget.starInfo.modelData?.shortName ??
                         widget.starInfo.shortName);
                 widget.onViewIn3D!(effectiveName);

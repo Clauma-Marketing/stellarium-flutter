@@ -755,6 +755,23 @@ class StellariumWebViewState extends State<StellariumWebView>
   }
 
   /// Clear all persistent labels
+  /// Register the two names of a binary pair for the star labelled under
+  /// [identifier]. While the two stars overlap on screen the star keeps its
+  /// combined persistent label; zoomed in far enough to tell them apart, the
+  /// star shows [nameA] and the companion at [raDeg]/[decDeg] shows [nameB].
+  void setPairLabel(String identifier, String nameA, String nameB,
+      double raDeg, double decDeg, double separationArcsec) {
+    _safeRunJavaScript('stellariumAPI.setPairLabel(${_jsStr(identifier)}, '
+        '${_jsStr(nameA)}, ${_jsStr(nameB)}, $raDeg, $decDeg, '
+        '$separationArcsec)');
+  }
+
+  /// Forget the pair registered under [identifier]
+  void removePairLabel(String identifier) {
+    _safeRunJavaScript(
+        'stellariumAPI.removePairLabel(${_jsStr(identifier)})');
+  }
+
   void clearPersistentLabels() {
     _safeRunJavaScript('stellariumAPI.clearPersistentLabels()');
   }

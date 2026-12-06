@@ -80,19 +80,31 @@ class RegistrySyncService {
         continue;
       }
 
-      final registryName = result.registryInfo?.name;
+      // For a binary pair with two names this is "Anna & Ben"
+      final registryName = result.registryInfo?.displayName;
       if (!result.isRegistered || registryName == null || registryName.isEmpty) {
         continue;
       }
 
+      final updated = saved
+          .copyWith(
+            displayName: registryName,
+            removedFromRegistry: false,
+          )
+          .withSecondStar(
+            secondName: result.registryInfo?.nameB,
+            secondRa: result.secondStar?.rightAscension,
+            secondDec: result.secondStar?.declination,
+            secondSeparation: result.secondStar?.separation,
+          );
+
       final nameChanged = registryName != saved.displayName;
       final wasRemoved = saved.removedFromRegistry;
-      if (!nameChanged && !wasRemoved) continue;
+      // The companion's data can arrive later than the name (or change)
+      // without the shown name changing; store it without reporting a rename.
+      final secondStarChanged = !saved.hasSameSecondStar(updated);
+      if (!nameChanged && !wasRemoved && !secondStarChanged) continue;
 
-      final updated = saved.copyWith(
-        displayName: registryName,
-        removedFromRegistry: false,
-      );
       await service.updateStar(updated);
       if (nameChanged) renamed.add(updated);
       if (wasRemoved) reinstated.add(updated);

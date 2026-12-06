@@ -1899,6 +1899,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reason: {reason}'**
   String starRemovalReason(String reason);
+
+  /// No description provided for @binaryPairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary star pair'**
+  String get binaryPairTitle;
+
+  /// No description provided for @binaryPairStarA.
+  ///
+  /// In en, this message translates to:
+  /// **'Star A'**
+  String get binaryPairStarA;
+
+  /// No description provided for @binaryPairStarB.
+  ///
+  /// In en, this message translates to:
+  /// **'Star B'**
+  String get binaryPairStarB;
+
+  /// No description provided for @binaryPairSeparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance apart'**
+  String get binaryPairSeparation;
 }
 
 class _AppLocalizationsDelegate
