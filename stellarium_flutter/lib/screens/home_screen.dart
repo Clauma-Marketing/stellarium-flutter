@@ -973,6 +973,16 @@ class _HomeScreenState extends State<HomeScreen>
 
   /// Helper to point at or select a star based on gyroscope mode.
   void _pointAtOrSelect(String searchId) {
+    // If this is a registration the app has just looked up, give the sky
+    // view that answer. Otherwise it would look the number up again on its
+    // own, and when that second request failed the info sheet showed one
+    // star while the view stayed on another.
+    final registryAnswer = StarRegistryService.lastAnswerFor(searchId);
+    if (registryAnswer != null) {
+      _skyViewKey.currentState?.webView
+          ?.primeRegistryResult(searchId, registryAnswer);
+      _webEngine?.primeRegistryResult(searchId, registryAnswer);
+    }
     if (_gyroscopeEnabled) {
       // Gyroscope mode: start guidance (finds object, notifies Flutter, shows arrow)
       _skyViewKey.currentState?.webView?.setGyroscopeEnabled(true);

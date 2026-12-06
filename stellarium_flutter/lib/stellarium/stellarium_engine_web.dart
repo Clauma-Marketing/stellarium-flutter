@@ -71,6 +71,9 @@ external void _removePersistentLabel(String identifier);
 external void _setPairLabel(String identifier, String nameA, String nameB,
     double raDeg, double decDeg, double separationArcsec);
 
+@JS('window.stellariumAPI.primeRegistryResult')
+external void _primeRegistryResult(String registrationNumber, String json);
+
 @JS('window.stellariumAPI.removePairLabel')
 external void _removePairLabel(String identifier);
 
@@ -633,6 +636,15 @@ class StellariumEngineWeb implements StellariumEngine {
       _setPairLabel(identifier, nameA, nameB, raDeg, decDeg, separationArcsec);
     } catch (e) {
       debugPrint('setPairLabel error: $e');
+    }
+  }
+
+  /// Hand over a registry answer the app already has (see StellariumWebView)
+  void primeRegistryResult(String registrationNumber, String json) {
+    try {
+      _primeRegistryResult(registrationNumber, json);
+    } catch (e) {
+      debugPrint('primeRegistryResult error: $e');
     }
   }
 

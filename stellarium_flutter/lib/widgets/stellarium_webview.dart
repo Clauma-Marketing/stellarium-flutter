@@ -772,6 +772,13 @@ class StellariumWebViewState extends State<StellariumWebView>
         'stellariumAPI.removePairLabel(${_jsStr(identifier)})');
   }
 
+  /// Hand the sky view a registry answer the app already has, so pointing at
+  /// [registrationNumber] uses it instead of asking the registry again.
+  void primeRegistryResult(String registrationNumber, String json) {
+    _safeRunJavaScript('stellariumAPI.primeRegistryResult('
+        '${_jsStr(registrationNumber)}, ${_jsStr(json)})');
+  }
+
   void clearPersistentLabels() {
     _safeRunJavaScript('stellariumAPI.clearPersistentLabels()');
   }

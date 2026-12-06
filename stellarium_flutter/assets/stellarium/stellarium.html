@@ -937,6 +937,31 @@
         return obj;
       },
 
+      // Registry answers handed over by the app, keyed by registration
+      // number. Kept for a minute: long enough for the pointing that follows
+      // a lookup, short enough that a later search asks the registry again.
+      primeRegistryResult: function(registrationNumber, json) {
+        try {
+          const data = typeof json === 'string' ? JSON.parse(json) : json;
+          if (!registrationNumber || !data) return;
+          window._registryResults = window._registryResults || {};
+          window._registryResults[String(registrationNumber).trim()] =
+              { data: data, at: Date.now() };
+        } catch (e) {
+          console.error('primeRegistryResult error:', e);
+        }
+      },
+
+      takeRegistryResult: function(query) {
+        const entry = (window._registryResults || {})[String(query).trim()];
+        if (!entry) return null;
+        if (Date.now() - entry.at > 60000) {
+          delete window._registryResults[String(query).trim()];
+          return null;
+        }
+        return entry.data;
+      },
+
       // Unified object finder - searches API first, then falls back to local engine
       // Returns { obj, skySource, displayName } or null
       findObject: async function(query) {
@@ -948,10 +973,15 @@
         // 1. Try the registry first
         for (const byNumber of this.registryLookups(query)) {
           try {
-            const apiUrl = this.getApiUrl(query, byNumber);
-            const response = await fetch(apiUrl);
-            if (!response.ok) continue;
-            const rawResponse = await response.json();
+            // The app hands over the registry answer it has just shown, so
+            // the sky points at that same star without asking a second time
+            let rawResponse = byNumber ? this.takeRegistryResult(query) : null;
+            if (!rawResponse) {
+              const apiUrl = this.getApiUrl(query, byNumber);
+              const response = await fetch(apiUrl);
+              if (!response.ok) continue;
+              rawResponse = await response.json();
+            }
             const skySource = this.parseApiResponse(rawResponse, byNumber);
             if (!skySource || !this.validateApiResult(query, skySource, byNumber)) continue;
             const obj = this.skySource2SweObj(skySource);

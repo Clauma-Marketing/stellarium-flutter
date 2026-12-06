@@ -447,6 +447,15 @@ class StarRegistryService {
     return false;
   }
 
+  static String? _lastNumber;
+  static String? _lastBody;
+
+  /// The registry's answer to the most recent lookup of [registrationNumber],
+  /// as received. Handed to the sky view so it points at the very star the
+  /// info sheet shows instead of looking the number up a second time.
+  static String? lastAnswerFor(String registrationNumber) =>
+      _lastNumber == registrationNumber.trim() ? _lastBody : null;
+
   /// Search for a star by registration number
   static Future<StarInfo?> searchByRegistrationNumber(
       String registrationNumber) async {
@@ -457,6 +466,8 @@ class StarRegistryService {
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
+        _lastNumber = registrationNumber.trim();
+        _lastBody = response.body;
         return StarInfo.fromApiResponse(json);
       }
       return null;
