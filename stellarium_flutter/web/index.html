@@ -862,15 +862,23 @@
           const canvas = document.getElementById('stellarium-canvas');
           const size = canvas
               ? Math.min(canvas.clientWidth, canvas.clientHeight) : 0;
-          const fovDeg = stel.observer.fov * stel.R2D;
+          // The zoom level lives on the core; older engines had it on the observer
+          const fovRad = stel.core.fov || stel.observer.fov;
+          const fovDeg = fovRad * 180 / Math.PI;
           const pxPerArcsec = size > 0 && fovDeg > 0 ? size / (fovDeg * 3600) : 0;
           // Apart enough for two labels to sit side by side without touching
           const SPLIT_PX = 48;
+          // Separate labels are switched off for now: a typical pair only
+          // comes apart at a field of view of a few hundredths of a degree,
+          // where the sky is too blurry to be worth showing. Until that is
+          // sorted out the pair keeps its combined "A & B" label at any zoom.
+          const PAIR_SPLIT_ENABLED = false;
 
           let changed = !!force;
           Object.keys(pairs).forEach(function(id) {
             const pair = pairs[id];
-            const split = pair.sep * pxPerArcsec >= SPLIT_PX;
+            const split = PAIR_SPLIT_ENABLED &&
+                pair.sep * pxPerArcsec >= SPLIT_PX;
             if (split !== pair.split) {
               pair.split = split;
               changed = true;
