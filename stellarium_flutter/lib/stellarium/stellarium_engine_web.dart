@@ -69,7 +69,7 @@ external void _removePersistentLabel(String identifier);
 
 @JS('window.stellariumAPI.setPairLabel')
 external void _setPairLabel(String identifier, String nameA, String nameB,
-    double raDeg, double decDeg, double separationArcsec);
+    double raDeg, double decDeg, double separationArcsec, String combinedName);
 
 @JS('window.stellariumAPI.primeRegistryResult')
 external void _primeRegistryResult(String registrationNumber, String json);
@@ -631,9 +631,11 @@ class StellariumEngineWeb implements StellariumEngine {
   /// Clear all persistent labels
   /// Register the two names of a binary pair (see StellariumWebView)
   void setPairLabel(String identifier, String nameA, String nameB,
-      double raDeg, double decDeg, double separationArcsec) {
+      double raDeg, double decDeg, double separationArcsec,
+      String combinedName) {
     try {
-      _setPairLabel(identifier, nameA, nameB, raDeg, decDeg, separationArcsec);
+      _setPairLabel(identifier, nameA, nameB, raDeg, decDeg, separationArcsec,
+          combinedName);
     } catch (e) {
       debugPrint('setPairLabel error: $e');
     }

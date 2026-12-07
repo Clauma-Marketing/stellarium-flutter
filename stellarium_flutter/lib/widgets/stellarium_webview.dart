@@ -760,10 +760,11 @@ class StellariumWebViewState extends State<StellariumWebView>
   /// combined persistent label; zoomed in far enough to tell them apart, the
   /// star shows [nameA] and the companion at [raDeg]/[decDeg] shows [nameB].
   void setPairLabel(String identifier, String nameA, String nameB,
-      double raDeg, double decDeg, double separationArcsec) {
+      double raDeg, double decDeg, double separationArcsec,
+      String combinedName) {
     _safeRunJavaScript('stellariumAPI.setPairLabel(${_jsStr(identifier)}, '
         '${_jsStr(nameA)}, ${_jsStr(nameB)}, $raDeg, $decDeg, '
-        '$separationArcsec)');
+        '$separationArcsec, ${_jsStr(combinedName)})');
   }
 
   /// Forget the pair registered under [identifier]

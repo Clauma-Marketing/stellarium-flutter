@@ -19,16 +19,16 @@ class StarRegistryInfo {
   /// The registered name. For a binary pair with two names this is star A.
   final String name;
 
-  /// The second name of a binary pair (star B), null for every other
-  /// registration.
-  final String? nameB;
+  /// The single names of a binary pair with two names (first star first),
+  /// null for every other registration. [name] then already holds both.
+  final List<String>? starNames;
   final String registrationDate;
   final String registrationNumber;
   final String register;
 
   StarRegistryInfo({
     required this.name,
-    this.nameB,
+    this.starNames,
     required this.registrationDate,
     required this.registrationNumber,
     required this.register,
@@ -37,7 +37,7 @@ class StarRegistryInfo {
   factory StarRegistryInfo.fromJson(Map<String, dynamic> json) {
     return StarRegistryInfo(
       name: json['name'] as String? ?? 'Unknown',
-      nameB: cleanSecondName(json['name_b']),
+      starNames: parseStarNames(json['star_names']),
       registrationDate: json['registration_date'] as String? ?? 'Unknown',
       registrationNumber: json['registration_number'] as String? ?? '',
       register: json['register'] as String? ?? '',
@@ -45,11 +45,17 @@ class StarRegistryInfo {
   }
 
   /// Whether this registration names both stars of a binary pair
-  bool get hasSecondName => nameB != null;
+  bool get hasSecondName => starNames != null;
 
-  /// The name to show for the registration: "Anna & Ben" for a pair with
-  /// two names, otherwise the registered name.
-  String get displayName => joinPairNames(name, nameB);
+  /// The name of star A alone, for a pair
+  String? get nameA => starNames?[0];
+
+  /// The name of star B alone, for a pair
+  String? get nameB => starNames?[1];
+
+  /// The name to show for the registration, exactly as the registry sends
+  /// it. For a pair that is already both names ("Anna & Ben").
+  String get displayName => name;
 }
 
 /// What kind of object the info sheet is describing
@@ -882,6 +888,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
         dec: modelData?.declination,
         magnitude: modelData?.vMagnitude,
         notificationsEnabled: true,
+        firstName: registryInfo?.nameA,
         secondName: registryInfo?.nameB,
         secondRa: widget.starInfo.secondStar?.rightAscension,
         secondDec: widget.starInfo.secondStar?.declination,
@@ -1107,6 +1114,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
       ra: modelData?.rightAscension,
       dec: modelData?.declination,
       magnitude: modelData?.vMagnitude,
+      firstName: registryInfo?.nameA,
       secondName: registryInfo?.nameB,
       secondRa: starInfo.secondStar?.rightAscension,
       secondDec: starInfo.secondStar?.declination,
@@ -2165,7 +2173,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
             ),
           ),
           BinaryPairDiagram(
-            nameA: info.name,
+            nameA: info.nameA ?? info.name,
             nameB: info.nameB ?? '',
             positionAngle: starB?.positionAngle,
             magnitudeA: starA?.vMagnitude,
@@ -2174,7 +2182,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
           ),
           _buildPairStarRow(
             l10n.binaryPairStarA,
-            info.name,
+            info.nameA ?? info.name,
             coords(starA?.j2000Ra ?? '', starA?.j2000Dec ?? ''),
             mag(starA?.vMagnitude),
           ),
@@ -2200,7 +2208,7 @@ class _StarInfoBottomSheetState extends State<StarInfoBottomSheet> {
             ),
             const SizedBox(height: 2),
             Text(
-              '${info.name} – ${info.nameB}: ${formatSeparation(separation)}',
+              '${info.nameA} – ${info.nameB}: ${formatSeparation(separation)}',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 13,
