@@ -1501,10 +1501,10 @@ class _HomeScreenState extends State<HomeScreen>
     _addStarLabel(labelId, star);
   }
 
-  /// Label a saved star in the sky under [labelId]. A binary pair with two
-  /// names gets one combined label ("Anna & Ben"); once the view is zoomed in
-  /// far enough for the two stars to separate, the engine labels each star
-  /// with its own name instead.
+  /// Label a saved star in the sky under [labelId]. When a binary pair with
+  /// two names has a known companion position, each star gets its own name;
+  /// otherwise the star carries its one label, which for a pair is the
+  /// combined name the registry sent ("Anna & Ben").
   void _addStarLabel(String labelId, SavedStar star) {
     final webView = _skyViewKey.currentState?.webView;
     final webEngine = _webEngine;
@@ -1512,11 +1512,12 @@ class _HomeScreenState extends State<HomeScreen>
     webEngine?.addPersistentLabel(labelId, star.displayName);
 
     if (star.hasSecondStarPosition) {
-      final nameA = firstPairName(star.displayName, star.secondName!);
-      webView?.setPairLabel(labelId, nameA, star.secondName!,
-          star.secondRa!, star.secondDec!, star.secondSeparation!);
+      final nameA = star.firstStarName!;
+      webView?.setPairLabel(labelId, nameA, star.secondName!, star.secondRa!,
+          star.secondDec!, star.secondSeparation!, star.displayName);
       webEngine?.setPairLabel(labelId, nameA, star.secondName!,
-          star.secondRa!, star.secondDec!, star.secondSeparation!);
+          star.secondRa!, star.secondDec!, star.secondSeparation!,
+          star.displayName);
     } else {
       webView?.removePairLabel(labelId);
       webEngine?.removePairLabel(labelId);
@@ -1986,6 +1987,7 @@ class _HomeScreenState extends State<HomeScreen>
               ra: modelData.rightAscension,
               dec: modelData.declination,
               magnitude: modelData.vMagnitude,
+              firstName: starInfo.registryInfo!.nameA,
               secondName: starInfo.registryInfo!.nameB,
               secondRa: starInfo.secondStar?.rightAscension,
               secondDec: starInfo.secondStar?.declination,
@@ -2192,6 +2194,7 @@ class _HomeScreenState extends State<HomeScreen>
         ra: modelData.rightAscension,
         dec: modelData.declination,
         magnitude: modelData.vMagnitude,
+        firstName: registryInfo.registryInfo!.nameA,
         secondName: registryInfo.registryInfo!.nameB,
         secondRa: registryInfo.secondStar?.rightAscension,
         secondDec: registryInfo.secondStar?.declination,

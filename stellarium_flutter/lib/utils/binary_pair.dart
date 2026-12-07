@@ -1,6 +1,10 @@
 /// Binary star registrations can carry two names: one registration number
 /// covers both stars of the pair. Star A is the registered star itself,
 /// star B its companion.
+///
+/// The registry sends the name to show in `info.name`, already holding both
+/// names ("Anna & Ben"), and the single names in `info.star_names`. The app
+/// shows `info.name` as delivered and never joins names itself.
 library;
 
 /// Clean an optional second name: null when missing or blank.
@@ -10,18 +14,21 @@ String? cleanSecondName(Object? value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-/// The name shown for a registration: "Anna & Ben" for a pair with two names,
-/// otherwise just the first name.
-String joinPairNames(String name, String? secondName) {
-  final second = cleanSecondName(secondName);
-  if (second == null) return name;
-  if (name.trim().isEmpty) return second;
-  return '$name & $second';
+/// The two single names of a pair as the registry sends them in
+/// `info.star_names` (first star first). Null unless it is a list of exactly
+/// two non-blank names: only then is a registration treated as a pair.
+List<String>? parseStarNames(Object? value) {
+  if (value is! List || value.length != 2) return null;
+  final first = cleanSecondName(value[0]);
+  final second = cleanSecondName(value[1]);
+  if (first == null || second == null) return null;
+  return [first, second];
 }
 
-/// The first name of a pair, given the combined name [joinPairNames] made
-/// and the second name. Falls back to the combined name if it does not end
-/// with the second name.
+/// The first name of a pair, worked out from the combined name and the
+/// second name. Only a fallback for saved stars that did not store the first
+/// name: it returns the combined name unchanged unless that ends in
+/// " & <second name>".
 String firstPairName(String displayName, String secondName) {
   final suffix = ' & $secondName';
   if (displayName.endsWith(suffix) && displayName.length > suffix.length) {

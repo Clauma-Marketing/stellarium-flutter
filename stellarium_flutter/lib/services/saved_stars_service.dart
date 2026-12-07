@@ -19,9 +19,11 @@ class SavedStar {
   final bool removedFromRegistry; // Registry no longer lists this registration number
   final String? removalReason; // Registry's message when it was removed (e.g. "refund")
 
-  /// Binary pairs with two names: the second name (star B). [displayName]
-  /// then holds both, e.g. "Anna & Ben". Null for every other star, including
-  /// all stars saved before two names existed.
+  /// Binary pairs with two names: the single names of star A and star B.
+  /// [displayName] then holds both, e.g. "Anna & Ben", as the registry sent
+  /// it. Null for every other star, including all stars saved before two
+  /// names existed. [firstName] is also null for pairs saved by 3.6.7.
+  final String? firstName;
   final String? secondName;
   final double? secondRa; // Companion's right ascension in degrees
   final double? secondDec; // Companion's declination in degrees
@@ -39,6 +41,7 @@ class SavedStar {
     this.notificationsEnabled = true, // Default: notifications enabled
     this.removedFromRegistry = false,
     this.removalReason,
+    this.firstName,
     this.secondName,
     this.secondRa,
     this.secondDec,
@@ -71,6 +74,7 @@ class SavedStar {
       'notificationsEnabled': notificationsEnabled,
       'removedFromRegistry': removedFromRegistry,
       'removalReason': removalReason,
+      if (firstName != null) 'firstName': firstName,
       if (secondName != null) 'secondName': secondName,
       if (secondRa != null) 'secondRa': secondRa,
       if (secondDec != null) 'secondDec': secondDec,
@@ -93,6 +97,7 @@ class SavedStar {
       notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
       removedFromRegistry: json['removedFromRegistry'] as bool? ?? false,
       removalReason: json['removalReason'] as String?,
+      firstName: cleanSecondName(json['firstName']),
       secondName: cleanSecondName(json['secondName']),
       secondRa: (json['secondRa'] as num?)?.toDouble(),
       secondDec: (json['secondDec'] as num?)?.toDouble(),
@@ -128,6 +133,7 @@ class SavedStar {
       removedFromRegistry: removed,
       // A reinstated star drops its stale removal reason
       removalReason: removed ? (removalReason ?? this.removalReason) : null,
+      firstName: firstName,
       secondName: secondName,
       secondRa: secondRa,
       secondDec: secondDec,
@@ -137,6 +143,12 @@ class SavedStar {
 
   /// Whether the companion of a binary pair can be marked on its own in the
   /// sky: it needs a second name, a position and a known separation.
+  /// The name of star A alone. Pairs saved before the first name was stored
+  /// fall back to cutting it out of [displayName].
+  String? get firstStarName => secondName == null
+      ? null
+      : firstName ?? firstPairName(displayName, secondName!);
+
   bool get hasSecondStarPosition =>
       secondName != null &&
       secondRa != null &&
@@ -145,6 +157,7 @@ class SavedStar {
 
   /// Whether [other] carries the same second-star data
   bool hasSameSecondStar(SavedStar other) =>
+      firstName == other.firstName &&
       secondName == other.secondName &&
       secondRa == other.secondRa &&
       secondDec == other.secondDec &&
@@ -153,6 +166,7 @@ class SavedStar {
   /// Copy with the second-star data replaced outright (unlike [copyWith],
   /// null clears it), for when the registry's data changes.
   SavedStar withSecondStar({
+    String? firstName,
     String? secondName,
     double? secondRa,
     double? secondDec,
@@ -170,6 +184,7 @@ class SavedStar {
       notificationsEnabled: notificationsEnabled,
       removedFromRegistry: removedFromRegistry,
       removalReason: removalReason,
+      firstName: firstName,
       secondName: secondName,
       secondRa: secondRa,
       secondDec: secondDec,
@@ -310,6 +325,7 @@ class SavedStarsService extends ChangeNotifier {
             removedFromRegistry: false,
           )
           .withSecondStar(
+            firstName: star.firstName,
             secondName: star.secondName,
             secondRa: star.secondRa,
             secondDec: star.secondDec,

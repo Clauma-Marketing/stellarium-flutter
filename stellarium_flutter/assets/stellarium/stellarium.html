@@ -1324,11 +1324,12 @@
       // screen. Zoomed in far enough to tell them apart, the registered star
       // shows the first name and the companion, which has no HIP number of
       // its own, gets a point with the second name at its position.
-      setPairLabel: function(identifier, nameA, nameB, raDeg, decDeg, sepArcsec) {
+      setPairLabel: function(identifier, nameA, nameB, raDeg, decDeg, sepArcsec, combinedName) {
         if (!identifier || !nameB || !(sepArcsec > 0)) return;
         window._pairLabels = window._pairLabels || {};
         window._pairLabels[identifier] = {
-          a: nameA, b: nameB, combined: nameA + ' & ' + nameB,
+          // combinedName is the registration's name as the registry sent it
+          a: nameA, b: nameB, combined: combinedName || (nameA + ' & ' + nameB),
           ra: raDeg, de: decDeg, sep: sepArcsec, split: false
         };
         this._updatePairLabels(true);

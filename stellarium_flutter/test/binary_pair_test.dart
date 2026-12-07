@@ -33,7 +33,9 @@ Map<String, dynamic> singleResponse() => {
 /// The same answer for a binary registration with two names.
 Map<String, dynamic> pairResponse() {
   final json = singleResponse();
-  (json['info'] as Map<String, dynamic>)['name_b'] = 'Ben';
+  final info = json['info'] as Map<String, dynamic>;
+  info['name'] = 'Anna & Ben';
+  info['star_names'] = ['Anna', 'Ben'];
   json['second_star'] = {
     'name': 'Ben',
     'ra': 12.2731,
@@ -50,27 +52,20 @@ Map<String, dynamic> pairResponse() {
 }
 
 void main() {
-  group('joinPairNames', () {
-    test('joins two names with an ampersand', () {
-      expect(joinPairNames('Anna', 'Ben'), 'Anna & Ben');
+  group('parseStarNames', () {
+    test('reads two names, first star first', () {
+      expect(parseStarNames(['Anna', 'Ben']), ['Anna', 'Ben']);
+      expect(parseStarNames([' Anna ', 'Ben ']), ['Anna', 'Ben']);
     });
 
-    test('keeps a single name unchanged', () {
-      expect(joinPairNames('Anna', null), 'Anna');
-      expect(joinPairNames('Anna', ''), 'Anna');
-      expect(joinPairNames('Anna', '   '), 'Anna');
-    });
-
-    test('trims the second name', () {
-      expect(joinPairNames('Anna', ' Ben '), 'Anna & Ben');
-    });
-
-    test('falls back to the second name when the first is empty', () {
-      expect(joinPairNames('', 'Ben'), 'Ben');
-    });
-
-    test('keeps names that contain an ampersand themselves', () {
-      expect(joinPairNames('Tom & Jerry', 'Ben'), 'Tom & Jerry & Ben');
+    test('is null for anything but two non-blank names', () {
+      expect(parseStarNames(null), isNull);
+      expect(parseStarNames('Anna & Ben'), isNull);
+      expect(parseStarNames([]), isNull);
+      expect(parseStarNames(['Anna']), isNull);
+      expect(parseStarNames(['Anna', 'Ben', 'Cleo']), isNull);
+      expect(parseStarNames(['Anna', '  ']), isNull);
+      expect(parseStarNames(['Anna', 7]), isNull);
     });
   });
 
@@ -144,6 +139,7 @@ void main() {
       expect(info.found, isTrue);
       expect(info.isRegistered, isTrue);
       expect(info.registryInfo!.name, 'Anna');
+      expect(info.registryInfo!.nameA, isNull);
       expect(info.registryInfo!.nameB, isNull);
       expect(info.registryInfo!.hasSecondName, isFalse);
       expect(info.registryInfo!.displayName, 'Anna');
@@ -151,11 +147,13 @@ void main() {
       expect(info.hipIdentifier, 'HIP 3821');
     });
 
-    test('a pair shows both names and carries the companion', () {
+    test('a pair shows the delivered name and carries the single names', () {
       final info = StarInfo.fromApiResponse(pairResponse());
-      expect(info.registryInfo!.name, 'Anna');
-      expect(info.registryInfo!.nameB, 'Ben');
+      expect(info.registryInfo!.name, 'Anna & Ben');
       expect(info.registryInfo!.displayName, 'Anna & Ben');
+      expect(info.registryInfo!.hasSecondName, isTrue);
+      expect(info.registryInfo!.nameA, 'Anna');
+      expect(info.registryInfo!.nameB, 'Ben');
       expect(info.secondStar!.name, 'Ben');
       expect(info.secondStar!.separation, 13.5);
       // Star A's own data is untouched
@@ -163,27 +161,43 @@ void main() {
       expect(info.hipIdentifier, 'HIP 3821');
     });
 
-    test('a second name without a known companion still joins the names', () {
+    test('a pair without a known companion keeps its names', () {
       final json = pairResponse()..remove('second_star');
       final info = StarInfo.fromApiResponse(json);
       expect(info.registryInfo!.displayName, 'Anna & Ben');
+      expect(info.registryInfo!.hasSecondName, isTrue);
       expect(info.secondStar, isNull);
     });
 
-    test('a companion without a second name is ignored', () {
+    test('without star_names it is one star, whatever else is sent', () {
       final json = pairResponse();
-      (json['info'] as Map<String, dynamic>).remove('name_b');
+      (json['info'] as Map<String, dynamic>).remove('star_names');
       final info = StarInfo.fromApiResponse(json);
-      expect(info.registryInfo!.displayName, 'Anna');
-      expect(info.secondStar, isNull);
-    });
-
-    test('an empty second name counts as none', () {
-      final json = pairResponse();
-      (json['info'] as Map<String, dynamic>)['name_b'] = '  ';
-      final info = StarInfo.fromApiResponse(json);
-      expect(info.registryInfo!.displayName, 'Anna');
+      expect(info.registryInfo!.displayName, 'Anna & Ben');
+      expect(info.registryInfo!.hasSecondName, isFalse);
       expect(info.registryInfo!.nameB, isNull);
+      expect(info.secondStar, isNull);
+    });
+
+    test('name_b is ignored and never joined onto the name', () {
+      final json = pairResponse();
+      (json['info'] as Map<String, dynamic>)['name_b'] = 'Ben';
+      expect(StarInfo.fromApiResponse(json).registryInfo!.displayName,
+          'Anna & Ben');
+
+      final old = singleResponse();
+      (old['info'] as Map<String, dynamic>)['name_b'] = 'Ben';
+      final info = StarInfo.fromApiResponse(old);
+      expect(info.registryInfo!.displayName, 'Anna');
+      expect(info.registryInfo!.hasSecondName, isFalse);
+    });
+
+    test('a single name in star_names counts as none', () {
+      final json = pairResponse();
+      (json['info'] as Map<String, dynamic>)['star_names'] = ['Anna'];
+      final info = StarInfo.fromApiResponse(json);
+      expect(info.registryInfo!.hasSecondName, isFalse);
+      expect(info.secondStar, isNull);
     });
   });
 
@@ -206,6 +220,7 @@ void main() {
       expect(star.secondName, isNull);
       expect(star.hasSecondStarPosition, isFalse);
       // And they are written back without any new keys
+      expect(star.toJson().containsKey('firstName'), isFalse);
       expect(star.toJson().containsKey('secondName'), isFalse);
       expect(star.toJson().containsKey('secondRa'), isFalse);
     });
@@ -245,6 +260,43 @@ void main() {
       expect(cleared.hasSecondStarPosition, isFalse);
       expect(cleared.id, star.id);
       expect(cleared.savedAt, star.savedAt);
+    });
+
+    test('a pair saved by 3.6.7 keeps its name and finds the first name', () {
+      // 3.6.7 stored the joined name and the second name, no first name
+      final star = SavedStar.fromJson({
+        'id': 'HIP3821',
+        'displayName': 'Anna & Ben',
+        'savedAt': '2026-12-06T12:00:00.000',
+        'secondName': 'Ben',
+        'secondRa': 12.2731,
+        'secondDec': 57.8183,
+        'secondSeparation': 13.5,
+      });
+      expect(star.displayName, 'Anna & Ben');
+      expect(star.firstName, isNull);
+      expect(star.firstStarName, 'Anna');
+
+      // The next registry sync writes the delivered name and both single names
+      final synced = star.copyWith(displayName: 'Anna & Ben').withSecondStar(
+          firstName: 'Anna',
+          secondName: 'Ben',
+          secondRa: 12.2731,
+          secondDec: 57.8183,
+          secondSeparation: 13.5);
+      expect(synced.displayName, 'Anna & Ben');
+      expect(synced.firstStarName, 'Anna');
+      expect(SavedStar.fromJson(synced.toJson()).firstName, 'Anna');
+    });
+
+    test('the first name does not depend on how the names are joined', () {
+      final star = SavedStar(
+          id: 'HIP3821',
+          displayName: 'Anna und Ben',
+          firstName: 'Anna',
+          secondName: 'Ben');
+      expect(star.firstStarName, 'Anna');
+      expect(SavedStar(id: 'HIP1', displayName: 'Anna').firstStarName, isNull);
     });
 
     test('a second name without a position cannot be marked on its own', () {

@@ -92,6 +92,7 @@ class RegistrySyncService {
             removedFromRegistry: false,
           )
           .withSecondStar(
+            firstName: result.registryInfo?.nameA,
             secondName: result.registryInfo?.nameB,
             secondRa: result.secondStar?.rightAscension,
             secondDec: result.secondStar?.declination,
