@@ -858,10 +858,17 @@ static int pack_text_color(const double c[4])
     return v[0] | (v[1] << 8) | (v[2] << 16) | (v[3] << 24);
 }
 
-// Return true if the text contains an emoji / colored-pictograph codepoint.
-// Such labels are routed to the system (canvas) text path so they can be drawn
-// with native color emoji; all other text keeps using the nanovg fonts.
-static bool text_has_color_glyph(const char *s)
+// Return true if the text can only be drawn properly by the system (canvas)
+// text path:
+//
+// - Emoji / colored pictographs: nanovg is monochrome only.
+// - Right-to-left and complex scripts (Hebrew, Arabic/Persian, Indic, Thai...):
+//   nanovg puts one glyph per codepoint from left to right, without any bidi
+//   reordering, letter joining or mark positioning. A Persian name would come
+//   out mirrored and with isolated letters.
+//
+// All other text keeps using the nanovg fonts.
+static bool text_needs_system_renderer(const char *s)
 {
     while (*s) {
         unsigned char c = (unsigned char)*s;
@@ -877,7 +884,13 @@ static bool text_has_color_glyph(const char *s)
             cp = (cp << 6) | (s[i] & 0x3F);
         }
         s += n;
-        if ((cp >= 0x1F000 && cp <= 0x1FAFF) ||   // emoji & pictographs
+        if ((cp >= 0x0590  && cp <= 0x109F)  ||   // Hebrew, Arabic ... Myanmar
+            (cp >= 0x1780  && cp <= 0x17FF)  ||   // Khmer
+            (cp >= 0xFB1D  && cp <= 0xFDFF)  ||   // Hebrew/Arabic present. forms
+            (cp >= 0xFE70  && cp <= 0xFEFE)  ||   // Arabic presentation forms B
+            (cp >= 0x10800 && cp <= 0x10FFF) ||   // historic RTL scripts
+            (cp >= 0x1E800 && cp <= 0x1EFFF) ||   // Adlam, Arabic math ...
+            (cp >= 0x1F000 && cp <= 0x1FAFF) ||   // emoji & pictographs
             (cp >= 0x2600  && cp <= 0x27BF)  ||   // misc symbols + dingbats
             (cp >= 0x2B00  && cp <= 0x2BFF)  ||   // stars / misc symbols+arrows
             (cp >= 0x2300  && cp <= 0x23FF))      // misc technical (⌚⏰ ...)
@@ -1117,9 +1130,10 @@ void render_text(renderer_t *rend, const painter_t *painter,
         return;
     }
 
-    // Only labels that actually contain color emoji go through the system
-    // (canvas) texture path; everything else uses the in-engine nanovg fonts.
-    if (sys_callbacks.render_text && text_has_color_glyph(text)) {
+    // Only labels with color emoji or right-to-left / complex scripts go
+    // through the system (canvas) texture path; everything else uses the
+    // in-engine nanovg fonts.
+    if (sys_callbacks.render_text && text_needs_system_renderer(text)) {
         text_using_texture(rend, painter, text, win_pos, view_pos, align,
                            effects, size, color, angle, bounds);
     } else {
