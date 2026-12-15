@@ -62,15 +62,19 @@ Module['onRuntimeInitialized'] = function() {
     Module._sys_set_translate_function(callback);
   }
 
-  // Render labels that contain color emoji via an offscreen 2D canvas, so they
-  // use the platform's native COLOR emoji font (Apple Color Emoji in the iOS
-  // WebView / macOS browser, system emoji elsewhere). The engine only calls
-  // this for strings that contain emoji codepoints; all other text keeps using
-  // the in-engine nanovg fonts.
+  // Render some labels via an offscreen 2D canvas instead of the in-engine
+  // nanovg fonts (see text_needs_system_renderer in render_gl.c):
+  // - labels with color emoji, so they use the platform's native COLOR emoji
+  //   font (Apple Color Emoji in the iOS WebView / macOS browser, system emoji
+  //   elsewhere);
+  // - labels in right-to-left or complex scripts (Persian, Arabic, Hebrew,
+  //   Hindi, Thai...), so the browser orders and joins the letters.
   (function() {
     var TEXT_UPPERCASE = 1, TEXT_BOLD = 2; // see painter.h TEXT_EFFECT_FLAGS
     var FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, ' +
                      '"Helvetica Neue", Arial, sans-serif';
+    // First strong (letter) character is right-to-left, like dir="auto".
+    var RTL_FIRST = /^[^\p{L}]*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFE\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
     var cv = document.createElement('canvas');
     var ctx = cv.getContext('2d', {willReadFrequently: true});
 
@@ -78,6 +82,9 @@ Module['onRuntimeInitialized'] = function() {
                                          color, wPtr, hPtr, xoffPtr, yoffPtr) {
       var txt = Module.UTF8ToString(txtPtr);
       if (effects & TEXT_UPPERCASE) txt = txt.toUpperCase();
+      // Base direction of the whole label, so that an emoji, '&' or Latin word
+      // next to a right-to-left name ends up on the correct side of it.
+      var dir = RTL_FIRST.test(txt) ? 'rtl' : 'ltr';
       var lines = txt.split('\n');
       var px = Math.max(1, Math.round(size));
       var font = ((effects & TEXT_BOLD) ? '700 ' : '') + px + 'px ' + FONT_STACK;
@@ -89,6 +96,7 @@ Module['onRuntimeInitialized'] = function() {
       // bounding box when available and add a full em per emoji codepoint. The
       // engine centers the texture, so over-estimating the width is harmless.
       ctx.font = font;
+      ctx.direction = dir;
       var maxW = 1, i;
       for (i = 0; i < lines.length; i++) {
         var m = ctx.measureText(lines[i]);
@@ -114,6 +122,7 @@ Module['onRuntimeInitialized'] = function() {
       cv.width = w;
       cv.height = h;
       ctx.font = font;
+      ctx.direction = dir;
       ctx.textBaseline = 'top';
       ctx.textAlign = 'center';
 
